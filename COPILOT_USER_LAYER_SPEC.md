@@ -231,11 +231,14 @@ A failed query, rate limit, missing identifier, or unavailable API is not eviden
 |---|---|---:|
 | `instructions/engineering.instructions.md` | Cross-project engineering behavior and tool routing | Active; frontmatter validated |
 | `instructions/judgment-and-communication.instructions.md` | Evidence-based judgment and Chinese communication | Active |
+| `instructions/academic-reasoning.instructions.md` | Task-scoped academic judgment, domain conventions, standard terminology and concrete uncertainty | Deployed; runtime discovery and answer quality require separate evidence |
 | `instructions/math-formatting.instructions.md` | Cross-project mathematical formatting | Active |
 | `instructions/experiment-comparison.instructions.md` | Task-scoped experiment provenance, input binding, integrity and attribution | Deployed; discovery and runtime behavior require separate evidence |
 | `instructions/experiment-execution.instructions.md` | Task-scoped durable experiment execution, logs and GPU policy | Deployed; discovery and runtime behavior require separate evidence |
 
 Experiment policies are user-level Instructions, not new agents or Skills. The engineering instructions explicitly require reading them for relevant tasks even without file attachments; the research collaboration protocol and Experiment Lead/Runner pass the applicable paths to workers. General execution/GPU policy is maintained in the execution instruction; the collaboration protocol adds framework-wide launch ownership and state integration. Repository protocols supply actual paths, inputs, report schemas and tests. Unrelated code review does not trigger experiments or GPU queries, and reading a policy grants no new authority. See [deployment and conflict checks](docs/research-orchestration-validation.md#2026-11-03-用户级实验指令部署与冲突核对).
+
+Academic reasoning is a task-scoped Instruction with a descriptive trigger and no global `applyTo`. The judgment/communication instruction explicitly routes academic questions to [its single policy body](instructions/academic-reasoning.instructions.md); the research collaboration protocol passes that path to relevant workers. General communication stays in the existing instruction, concrete domain knowledge stays in domain/project sources, and orchestration retains delegation responsibilities. It adds no new role, Skill, mandatory review stage or blanket literature search.
 
 ## 4.2 Agents
 

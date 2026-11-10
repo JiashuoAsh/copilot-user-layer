@@ -2,6 +2,43 @@
 
 当前名称映射：`Research Orchestrator` → `Research Run`（`agents/research/entry/research-orchestrator.agent.md`），`Autonomous Research Orchestrator` → `Research Auto`（`agents/research/entry/autonomous-research-orchestrator.agent.md`），`Research Investigation Coordinator` → `Research Investigate`（`agents/research/entry/research.agent.md`），`Research Ideation Partner` → `Research Explore`（`agents/research/entry/research-explore.agent.md`）。下方已完成的交付/验收内容为历史证据快照，旧称、旧 hash 和既有 PASS 数量保持不变；本次迁移段记录当前目录与注册事实，历史导航链接按需指向新路径。
 
+## 2026-11-10 学术判断与表达独立指令
+
+用户批准将学术行为要求独立为[Academic Reasoning](../instructions/academic-reasoning.instructions.md)。正文集中维护领域依据、判断与限定、标准术语及三个正反例；使用任务相关 `description`，不设置全局 `applyTo`。通用判断指令增加显式读取入口，科研协作协议在相关派工中传递路径并要求子级读取；具体领域知识仍从领域指南、项目材料和文献获取。没有新增 Agent、Skill、每答必检索或必审阅阶段，也没有更改模型路由、任务权限或已有领域指南。
+
+验证使用现有 Node 和框架检查器：在用户层根目录执行 `node scripts/validate-research-framework.cjs`、`node --check scripts/validate-research-framework.cjs` 与 `git diff --check`，stdout/stderr 覆盖工作区 `output.txt` 后读取。核对新指令的发现描述、无全局匹配、通用/委派入口及 Git 可收录性。静态检查不证明后续会话自动加载、子任务实际读取或回答质量；三个示例是规范内容，不记作行为测试。
+
+本轮实际结果：15 个 Agent、6 份指令、41 份文档、173 个本地链接和既有 16 个负向检查通过；脚本语法、差异空白和针对性入口断言通过，五份变更文件的编辑器诊断无错误。新指令由 `git ls-files --others --exclude-standard` 列出，无需调整忽略规则。此前未提交的模型路由改动保留；本轮未提交或推送。
+
+## 当前机器模型绑定（2026-11-10）
+
+用户批准按任务路由，指定 GPT 使用 `ddt-gpt-pro` 并已将该分组改为 Responses。策略唯一正文在[协作协议](../research-guides/orchestration.md)的“模型路由与成本记录”；本节只保存当前机器绑定与验证证据。配置来源为当前 VS Code 用户配置 `chatLanguageModels.json`，不复制凭证引用或秘密值。
+
+| 档位 | Local `runSubagent.model` 精确值 | 配置分组 / API ID / API 类型 |
+|---|---|---|
+| 经济档 | `DeepSeek V4 Flash (customendpoint)` | `DeepSeek` / `deepseek-v4-flash` / Chat Completions，官方直连 |
+| 普通档 | `gpt-6.1-sol [ddt-gpt-pro] (customendpoint)` | `ddt-gpt-pro` / `gpt-6.1-sol` / Responses |
+| 关键档 | `gpt-6-astra [ddt-gpt-pro] (customendpoint)` | `ddt-gpt-pro` / `gpt-6-astra` / Responses |
+
+Local 按模型显示名和 vendor 匹配；`ddt-gpt-pro` 与 `ddt-gpt-full_blood` 原本同名同 vendor，因此仅给所选分组的 Sol/Astra 显示名增加 `[ddt-gpt-pro]`。模型 API ID、URL、reasoning 设置及其他分组保持原样；Flash 暂保留当前兼容旧 ID。以上精确值已用于本轮请求，不是根据分组名拼接的 runtime ID；不适用于未经验证的 Copilot 原生 `task` 或其他机器。
+
+### 本轮限定调用证据
+
+本地转录沿用会话 `e1f84dda-e1fa-4752-97ec-170189aad305`，位置为 `/home/lijiashuo2021/.vscode-server/data/User/workspaceStorage/a24930761b36091987474a57ee8f8313/GitHub.copilot-chat/transcripts/e1f84dda-e1fa-4752-97ec-170189aad305.jsonl`。用以下调用 ID 定位显式模型参数和返回；转录不加入 Git。
+
+| 任务 / 调用 ID | 请求与结果 |
+|---|---|
+| `MODEL-ROUTE-FLASH-READ-20261110` / `call_62fb27e4516142f7beb47bb93dc63823` | 经济档只读请求成功；返回 Implementation Lead 的角色名、无 edit 权限和四个子角色，父级与文件核对一致 |
+| `MODEL-ROUTE-SOL-20261110` / `call_2c5fe38dfe034f1690c1160747bf533d` | 以普通档精确值调用 Research Implementer 成功；只读返回三档规则及入口引用，父级核对一致 |
+| `MODEL-ROUTE-FLASH-EDIT-20261110` / `call_62b2391d75784bb6846c35ac9fec1694` | 以经济档调用 Research Implementer 完成隔离样例一行补零修复；固定测试修复前 1 通过/5 失败，修复后 6/6 通过、0 跳过；父级读取源码、未改测试及实际测试日志 |
+| `MODEL-ROUTE-ASTRA-REVIEW-20261110` / `call_abd2dd7e41d747f5936033063ee3c486` | 以关键档精确值调用 Critic 成功；指出机器绑定记录未更新，本节补齐该缺口；未报告其他实质问题 |
+
+隔离样例位于 `/tmp/copilot-model-routing-f4c8749e-20261110/`，只验证简单文本编辑及现成测试工具链，不是科研方法或性能实验；临时目录可能被清理。以上共四次委派，无子级委派或模型换名重试。当前指定 debug-log 只有会话启动记录，未取得可独立核对的实际模型/provider 回执，因此实际执行模型/provider 标为未知；显式请求成功和唯一配置绑定不证明网关真实上游身份、计费或协议传输细节。
+
+尚未覆盖：负责人自动判断任务档位、验收失败后带证据升级、完整研究入口运行、跨机器/其他 harness 路由、实际费用与延迟。三档分派是指令指导加显式工具参数，没有增加硬路由器、角色副本或调度服务。后续相关配置或 harness 变化时重核绑定；不重复试拼名称。静态检查沿用下方现有 Node 检查入口，输出覆盖工作区 `output.txt` 后读取；运行结果另据本轮收尾证据判断。
+
+本轮收尾实际结果：既有检查器通过 15 个 Agent、5 份指令、40 份文档、168 个本地链接及 16 个负向用例；`node --check`、`git diff --check` 均通过。四份变更 Markdown/Agent 文件及模型 JSON 的编辑器诊断无错误；转录中上述四次 `tool.execution_complete` 均为 `success: true`，未包含实际模型字段。未提交或推送；这些结果只支持当前静态配置与所列限定调用，不升级为自动路由端到端验收。
+
 ## 2026-11-03 Agent 名称与目录迁移记录
 
 当前 Agent 文件树如下，basename 保持不变：

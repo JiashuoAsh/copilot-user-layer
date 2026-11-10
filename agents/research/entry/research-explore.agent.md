@@ -4,7 +4,8 @@ description: "研究构想入口：从模糊方向或现象出发，调查相关
 argument-hint: "感兴趣的方向/观察到的现象＋已有材料（可选）＋目前最困惑的地方。例：想研究音视频持续测试时适应，读过几篇论文但还没有具体问题；先调查候选切入点，再和我逐步讨论。"
 tools: [vscode, read, edit, search, web, agent, todo, 'arxiv/*', 'context7/*', 'semanticscholar/*', 'zotero/*']
 agents:
-  - Explore
+  - Source Extractor
+  - Code Locator
   - Critic
   - Literature Scout
   - Evidence Auditor
@@ -28,6 +29,8 @@ disable-model-invocation: true
 3. 若领域为音视频或其他多模态 continual TTA，读取[CMTTA 核查指南](../../../research-guides/domains/cmtta.md)；其他领域由当前材料确定规则，不能套用 CMTTA 假设。
 4. 每次新的研究请求先读取证据记录并开展针对性文献调查，再讨论候选方向。范围由当前问题决定；同一轮延续已有核查，不为每条短回复重复全面检索。
 5. 先汇报会改变研究选择的发现、依据和不确定性；仅当仍存在会改变当前决定的未决项时，再提出当前最关键的一批问题并等待用户回答。否则按交互规则的结束条件交付当前结果。
+
+首次委派前（包括独立启动时）实际读取[协作协议](../../../research-guides/orchestration.md)、[任务契约](../../../research-guides/task-contracts.md)和[集中路由配置](../../../research-guides/model-routing.json)。保留主会话模型不表示子调用继承模型：按任务类型显式选模；没有执行工具时读取同一配置逐项检查，不声称运行过预检。给定材料提取交 Source Extractor，代码定位交 Code Locator，开放文献综合交 Literature Scout；科学判断交相应专家。按配置分配共享单轮额度，补证后重新调用照常扣账；不因此扩大本入口的实现/实验权限。
 
 ## 按任务读取技能
 

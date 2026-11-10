@@ -1,5 +1,7 @@
 # Agent 内容审查：问题、决定、实施与验证
 
+> 本文 AC 条目保留当时的问题与验收状态。当前架构已更新到 [v4](research-agent-v4-deployment.md)，执行者位于 `workers/`，活动 Research 注册目录有四个；用户确认旧行为已验证但轨迹未归档。下文旧数量、待验证措辞和六次额度不覆盖这一后续事实；运行规则以[协作协议](../research-guides/orchestration.md)、[任务契约](../research-guides/task-contracts.md)及[集中配置](../research-guides/model-routing.json)为准。
+
 当前名称映射：`Research Orchestrator` → `Research Run`，`Autonomous Research Orchestrator` → `Research Auto`，`Research Investigation Coordinator` → `Research Investigate`，`Research Ideation Partner` → `Research Explore`。现行 Agent 文件分布在 `entry/`、`coordination/`、`specialists/` 和 `inactive/`；VS Code 分别注册前三个活动 Research 子目录，`inactive/` 不注册。下文旧名称是历史问题/验收证据，保留用于追溯；导航目标使用当前路径。此次仅整理名称、目录、注册说明和文档导航，不改变角色权限、行为、工具、模型或调用图；静态迁移检查结果待父级补证。
 
 更新：2026-11-02。范围：当前 `agents/**/*.agent.md` 及其引用的共享契约。维护目的：集中记录内容审查问题和处理状态；本文不是 Agent 执行协议，不自动改变角色权限或批准推荐方案。
@@ -63,7 +65,7 @@
 
 **用户决定：** 同意原推荐方案。
 
-**原问题证据：** [Experiment Lead](../agents/research/coordination/experiment-lead.agent.md)步骤 4、[Experiment Runner](../agents/research/specialists/experiment-runner.agent.md)步骤 3 和[共享协议](../research-guides/orchestration.md)的资源段没有明确区分 GPU 与 CPU-only 运行。
+**原问题证据：** [Experiment Lead](../agents/research/coordination/experiment-lead.agent.md)步骤 4、[Experiment Runner](../agents/research/workers/experiment-runner.agent.md)步骤 3 和[共享协议](../research-guides/orchestration.md)的资源段没有明确区分 GPU 与 CPU-only 运行。
 
 **触发与影响：** 一个已授权、输入固定的 CPU-only 小测量，可能仅因没有 GPU 预留机制或无法确认跨项目启动负责人而被阻塞。这里确认的是适用范围歧义，不声称该误阻塞已经实测发生。
 

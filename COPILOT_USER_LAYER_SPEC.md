@@ -1,16 +1,18 @@
 # Copilot User Layer Specification
 
-> **Status:** v2.1 — Two-mode research orchestration configured; validation scope recorded separately
-> **Architecture baseline:** v2.1 for intertwined research; native-first engineering retained
-> **Operational revision:** v2.1
-> **Last updated:** 2026-11-03
+> **Status:** v4 — Task routing and bounded execution workers; acceptance evidence recorded separately
+> **Architecture baseline:** v4 for intertwined research; native-first engineering retained
+> **Operational revision:** v4
+> **Last updated:** 2026-11-11
 > **Primary environment:** VS Code Copilot Agent
 
 Skill delivery revision: local adaptation v2 (2026-10-27); source and static-validation records live in `docs/skill-adaptations.md` and `docs/skill-validation.md`.
 
 User-authorized research-exploration extension (2026-10-28): see §17. This focused interactive entry does not replace Research Investigate or the two orchestration modes.
 
-Approved R2 proposal-delivery and topic-record revision (2026-11-03): guides, entrypoints, workstream contracts, stage Skills and templates are deployed; current rules are summarized in §6.9 and §18. Static contracts and independent content review passed within the [recorded scope](docs/research-orchestration-validation.md#2026-11-03-研究方案与课题记录部署); live user-entry behavior remains unverified. Historical snapshots retain their original scope.
+Approved R2 proposal-delivery and topic-record revision (2026-11-03) remains deployed; current rules are summarized in §6.9 and §18. Historical validation snapshots retain their scope. On 2026-11-11 the user confirmed existing behavior was already validated but not recorded; do not infer nonvalidation from old documentation gaps or invent a tool trace for that confirmation.
+
+The approved [v4 deployment plan](docs/research-agent-v4-deployment.md) explains the role split, migration, examples and rollback. [Orchestration](research-guides/orchestration.md) owns authority/state/budget, [task contracts](research-guides/task-contracts.md) own packet/report semantics, and the [routing catalog](research-guides/model-routing.json) owns task defaults and exact Local model bindings. The resolver is preflight, not a global enforcement hook. New-path results and remaining runtime coverage belong in [acceptance evidence](docs/research-orchestration-validation.md).
 
 ## Current agent-name and path migration
 
@@ -21,7 +23,7 @@ Approved R2 proposal-delivery and topic-record revision (2026-11-03): guides, en
 | Research Investigation Coordinator | Research Investigate | `agents/research/entry/research.agent.md` |
 | Research Ideation Partner | Research Explore | `agents/research/entry/research-explore.agent.md` |
 
-This migration changes names, locations and registration paths only; permissions, behavior, models and the call graph are unchanged. Historical snapshots, citations and acceptance evidence retain historical names, while navigation links target current paths. The registration scheme documents the current VS Code host and is not extrapolated to a CLI registry.
+The earlier name migration changed only names and paths. v4 additionally moves Research Implementer/Experiment Runner to `agents/research/workers/`, adds five bounded workers and changes task routing and allowlists. Historical snapshots retain their facts; navigation targets current locations. VS Code registration is not extrapolated to a CLI registry.
 
 ## 0. Executive Contract
 
@@ -32,7 +34,7 @@ The system supports two top-level work modes:
 1. **Engineering**, owned by the native Copilot Agent;
 2. **Scientific research**, owned by the user-selected `Research Run` or `Research Auto`.
 
-The architecture is intentionally small. Native capabilities remain the default; custom agents, Skills, and MCP servers are added only when they fill a concrete recurring gap.
+Native capabilities remain the default for engineering. Research roles are split where distinct task, tool and acceptance boundaries make model choice predictable; useful coordination and repeated checks are acceptable. Custom components still need concrete recurring responsibilities.
 
 The user authorized a two-mode research orchestration architecture for their primary intertwined literature–method–implementation–experiment workload. It supersedes the earlier unapproved v2 candidate and preserves the existing investigation and ideation responsibilities; see §18 and `research-guides/orchestration.md`. Ordinary engineering remains native-first. Capability additions still require a concrete need.
 
@@ -159,7 +161,7 @@ Use native Copilot capabilities when they already solve the problem:
 | Code Review | implementation/diff review |
 | Subagent delegation | context isolation and specialized investigation |
 
-Do not create custom Planner, Implementer, Explorer, or Reviewer agents without a demonstrated gap.
+Ordinary engineering uses these native capabilities. The approved research workers address task/model-selection gaps and do not replace native engineering globally.
 
 ## P2. Specialize by Cognitive Responsibility
 
@@ -185,7 +187,7 @@ The user-selected Research Run or Research Auto owns the full objective; workstr
 
 ## P6. Delegation Is Aggressive but Bounded
 
-Default research guardrails: six child calls per round, including leads, nested workers, failures and retries; non-overlapping branch allocations; ready independent work may run in parallel. For batch mode, further rounds require a specific gap, failure, conflict or unlocked dependency. Research Auto inherits topic-scoped default authority (§18), treats the per-round limit as internal fan-out control and continues until the user requests a check/stop, an explicit limit or actual host/resource boundary is reached, research integrity or protection of existing data/processes prevents an action, the task would leave the topic's scope, or no nonrepeating research path remains. Method, candidate-hypothesis and necessary protocol revisions within that scope do not require renewed user approval. Leads never invoke peers, themselves or Research. Critic reviews substantive targets selectively. These are instruction-level bounds, not runtime accounting enforcement.
+Default research guardrails: twelve child calls per round, including leads, nested workers, failures and retries; non-overlapping branch allocations; ready independent work may run in parallel. For batch mode, further rounds require a specific gap, failure, conflict or unlocked dependency within existing authority. A per-round limit is not a user total limit. Research Auto inherits topic-scoped default authority (§18) and continues until user check/stop, an explicit limit, actual boundary or no nonrepeating path. Method, candidate-hypothesis and necessary protocol revisions within its scope need no renewed approval. Leads never invoke peers, themselves or a root. Critic reviews substantive targets selectively. These are instruction-level bounds, not runtime enforcement.
 
 ## P7. Reflection Is Selective
 
@@ -259,17 +261,23 @@ agents/
     ├── specialists/
     │   ├── evidence-auditor.agent.md
     │   ├── experiment-designer.agent.md
-    │   ├── experiment-runner.agent.md
     │   ├── literature-scout.agent.md
-    │   ├── reproducibility-engineer.agent.md
-    │   └── research-implementer.agent.md
+    │   └── reproducibility-engineer.agent.md
+    ├── workers/
+    │   ├── source-extractor.agent.md
+    │   ├── code-locator.agent.md
+    │   ├── run-observer.agent.md
+    │   ├── validation-runner.agent.md
+    │   ├── bounded-editor.agent.md
+    │   ├── research-implementer.agent.md
+    │   └── experiment-runner.agent.md
     └── inactive/
         └── method-lead.agent.md
 ```
 
-There are 15 research/core agent files: 14 active, including `agents/core/critic.agent.md`, and one inactive research file. For Research, the user Agent directory registers each of the three active directories separately: `agents/research/entry/`, `agents/research/coordination/`, and `agents/research/specialists/`. The four files in `entry/` are the four research user entries; coordination and specialist files are active allowlist targets, not additional user entries. `agents/research/inactive/` is not registered. Allowlists match exact current agent names, not display labels or fuzzy matches. This describes the current VS Code `chat.agentFilesLocations` arrangement and does not define or imply a CLI registration scheme.
+There are 20 research/core Agent files: 19 active including Critic, and one inactive. Research registers four active directories separately: `entry/`, `coordination/`, `specialists/`, `workers/` under `agents/research/`. Four entry files are user entries; other active roles are allowlist targets. `inactive/` stays unregistered. Allowlists match exact names; this describes VS Code `chat.agentFilesLocations`, not a CLI registry.
 
-Existing `core/` and `optional/` registration paths are retained unchanged; this migration adds/replaces only the three active Research directory entries and excludes `inactive/`.
+Existing `core/` and `optional/` registration paths remain unchanged. v4 adds only `workers/` to the three existing Research directory entries and excludes `inactive/`.
 
 ## 4.3 Skills
 
@@ -363,7 +371,7 @@ Do not route ordinary engineering work through Research Investigate or either Re
 
 # 6. Scientific Research Layer
 
-**Status:** v2 bounded hierarchy; runtime guarantees must be distinguished from configured policy.
+**Status:** v4 bounded hierarchy and task-specific routing; runtime guarantees remain separate from configuration.
 
 ## 6.1 Research Topology
 
@@ -385,7 +393,7 @@ The active Research Run or Research Auto owns decomposition, cross-workstream de
 | Critic | What important weakness remains? | independent challenge |
 | `paper-reading` | What does this concrete paper actually do? | deep method and evidence understanding |
 
-Native Explore remains available for repository facts.
+Research fact work uses Source Extractor, Code Locator and Run Observer; settled CPU checks use Validation Runner, fixed-semantic changes use Bounded Editor. These five workers default to economy through the catalog. Existing specialists handle synthesis/judgment, and Implementer/Runner handle technical changes and run control. Native Explore remains available for ordinary engineering. Main entry models stay user-selected; child defaults, upgrades and required evidence come from the catalog, never a physical model field copied into Agent files.
 
 ## 6.2 Research Investigate
 
@@ -507,7 +515,11 @@ Critic is a shared, read-only reasoning worker. It challenges plans, designs, di
 | Intertwined literature–method–implementation–experiment goal | Research Run/Auto → Research Investigate / relevant workstream leads → scoped experts/executors; project-state feedback loop |
 | Authorized experiment execution | Experiment Lead → Experiment Runner; fixed inputs, unique logs and recorded process/exit evidence |
 | Strong competing hypotheses | Evidence Auditor + Experiment Designer → coordinator synthesis → Critic |
-| Simple bibliographic lookup | Direct minimal call; no full worker roster |
+| Given-source bibliographic facts | Source Extractor for delegated extraction; direct minimal work when appropriate |
+| Research code locations/call paths | Code Locator; interpretation/diagnosis returns to the relevant judgment role |
+| Specified run status/raw metrics | Run Observer; lifecycle actions remain Experiment Runner tasks |
+| Existing short CPU checks | Validation Runner with explicit commands/environment/output scope |
+| Fixed-semantic edits with existing acceptance | Bounded Editor; technical/scientific ambiguity returns to parent |
 
 ## 6.9 Proposal Delivery and Topic Records — Current R2 Rules
 
@@ -758,9 +770,9 @@ Browser automation is not part of the maintained baseline. Zotero and dedicated 
 |---|---|---:|
 | Live provider routing is configured but not exhaustively exercised | Coverage remains task-specific | No |
 | Semantic Scholar API key not yet issued | Lower rate limits | No |
-| Two user-started roots and full autonomous/debate/recovery behavior remain untested | Lead-to-executor traces and a CPU toy run exist; these do not prove the roots | Partial runtime acceptance; see current validation record |
+| Detailed traces for user-confirmed pre-v4 behavior are not archived | User confirms existing behavior validated; historical records retain their narrower scope | Not a reason to repeat all prior tests; new paths need scoped evidence |
 | Experimental branch exceeded its Agent quota; an Implementer created an unlisted temporary file | Both retained as failures; rules clarified and zero-budget stop retested | Semantic restrictions are not hard enforcement |
-| Automatic model escalation and actual model/cost attribution remain unverified | Explicit Sol/Astra requests returned, but execution identity and billing are unavailable | Model-routing acceptance remains partial |
+| Actual upstream model/cost attribution is unavailable | User-confirmed behavior and explicit requests do not independently prove provider identity/billing | Report unavailable metadata as unknown |
 | Hooks are not operational dependencies | No hard interception layer | No |
 
 ## 10.3 What Is Not Yet Claimed
@@ -780,12 +792,13 @@ This specification does not claim:
 
 ## 11.1 Maintained Architecture
 
-The following define the maintained v2 responsibilities:
+The following define the maintained v4 responsibilities:
 
 - Native Agent as ordinary engineering owner;
 - Research Run and Research Auto as the two user-selected owners for authorized intertwined delivery;
 - Research Investigate as the reusable scientific investigation and synthesis worker;
-- Implementation Lead and Experiment Lead plus two scoped executors under the collaboration protocol;
+- Implementation Lead and Experiment Lead plus seven leaf workers under task contracts;
+- task-type defaults and exact Local bindings in one catalog, with role-aware preflight and explicit delegation parameters;
 - Literature Scout, Evidence Auditor, Experiment Designer, and Reproducibility Engineer as distinct workers;
 - Critic as a shared independent reviewer;
 - `paper-reading` as the concrete-paper deep-analysis workflow;
@@ -819,7 +832,7 @@ Capability changes should preserve the maintained ownership model unless the use
 
 # 12. Immediate Next Plan
 
-The approved R2 delivery in §6.9 and §18 is deployed: shared guides, triggered entrypoint reads, topic records and Research Auto default authority are synchronized. Static checks and independent review are recorded separately from untested user-entry behavior. The N1–N5 list below is the prior v1 operational plan, retained as history rather than an instruction to pause delivery for repeated user smoke tests. Live Scout/Auditor and technical-provider guidance already cover its principal text changes; runtime coverage is reported separately.
+Current work follows the approved [v4 deployment and maintenance plan](docs/research-agent-v4-deployment.md). R2 topic/proposal/default-authority rules remain in force. User-confirmed existing behavior and new-path evidence are recorded separately. N1–N5 below is the historical v1 plan, not a new test or approval queue.
 
 ## N1. Literature Scout Routing Patch — Next
 
@@ -955,6 +968,13 @@ The current User Layer architecture is accepted within the actual validation sco
 # 16. Change Log
 
 Entries below are historical snapshots. Legacy role names in those entries are intentionally preserved; consult the current-name/path migration table at the top for present-day names and locations.
+
+## 2026-11-11 — Approved v4 Task Routing and Execution Split
+
+- Added five bounded workers; moved Implementer/Runner into workers without duplicate discovery names.
+- Centralized task/tier/binding configuration, packet semantics and preflight; connected all dispatch entries and Leads, preserving root/leaf ownership and three-edge depth.
+- Increased the shared round allowance to twelve and distinguished it from user total limits; no GPU, provider, reasoning or approval-policy change.
+- Added the workers discovery directory; evidence, external-settings rollback and baseline tag are documented in the deployment plan and acceptance record.
 
 ## 2026-11-03 — Approved R2 Document Synchronization
 

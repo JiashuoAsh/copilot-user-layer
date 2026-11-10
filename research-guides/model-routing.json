@@ -1,0 +1,178 @@
+{
+  "version": 4,
+  "harness": "local",
+  "tiers": {
+    "economy": { "model": "DeepSeek V4 Flash (customendpoint)" },
+    "standard": { "model": "gpt-6.1-sol [ddt-gpt-pro] (customendpoint)" },
+    "critical": { "model": "gpt-6-astra [ddt-gpt-pro] (customendpoint)" }
+  },
+  "limits": { "callsPerRound": 12, "maxDelegationEdges": 3 },
+  "taskTypes": {
+    "source.extract": {
+      "role": "Source Extractor",
+      "defaultTier": "economy",
+      "allowedTiers": ["economy", "standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "sources", "extraction"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "facts", "sourceLocations", "unavailable"]
+    },
+    "code.locate": {
+      "role": "Code Locator",
+      "defaultTier": "economy",
+      "allowedTiers": ["economy", "standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "targets"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "locations", "callRelations", "readCoverage", "unresolvedRelations"]
+    },
+    "run.observe": {
+      "role": "Run Observer",
+      "defaultTier": "economy",
+      "allowedTiers": ["economy", "standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read", "validate"],
+      "requiredInputs": ["revision", "runId", "evidencePaths"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "runId", "observedAt", "runState", "logLocations", "rawMetrics"]
+    },
+    "validation.execute": {
+      "role": "Validation Runner",
+      "defaultTier": "economy",
+      "allowedTiers": ["economy", "standard", "critical"],
+      "requiredActions": ["read", "validate"],
+      "allowedActions": ["read", "validate"],
+      "requiredInputs": ["revision", "command", "cwd", "environment", "logPath"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "command", "exitCode", "logPath", "checkResults"]
+    },
+    "edit.bounded": {
+      "role": "Bounded Editor",
+      "defaultTier": "economy",
+      "allowedTiers": ["economy", "standard", "critical"],
+      "requiredActions": ["read", "edit", "validate"],
+      "allowedActions": ["read", "edit", "validate"],
+      "requiredInputs": ["revision", "change", "validation"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "diff", "checkResults", "deviations"]
+    },
+    "research.investigate": {
+      "role": "Research Investigate",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "allowedDelegatedActions": ["read", "validate"],
+      "requiredInputs": ["revision", "question"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "synthesis", "sources", "uncertainties"]
+    },
+    "implementation.coordinate": {
+      "role": "Implementation Lead",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read", "validate"],
+      "allowedDelegatedActions": ["read", "edit", "validate", "environment-change"],
+      "requiredInputs": ["revision", "objective"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "implementationPlan", "integrationResults", "acceptanceResults"]
+    },
+    "experiment.coordinate": {
+      "role": "Experiment Lead",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "allowedDelegatedActions": ["read", "edit", "validate", "launch", "terminate"],
+      "requiredInputs": ["revision", "protocol", "batch"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "batchPlan", "runEvidence", "protocolDeviations"]
+    },
+    "literature.map": {
+      "role": "Literature Scout",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "question", "boundary"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "literatureMap", "sources", "searchCoverage"]
+    },
+    "reproduction.assess": {
+      "role": "Reproducibility Engineer",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read", "validate"],
+      "requiredInputs": ["revision", "method", "question"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "implementationRequirements", "feasibility", "reproductionRisks"]
+    },
+    "implementation.change": {
+      "role": "Research Implementer",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read", "edit", "validate"],
+      "allowedActions": ["read", "edit", "validate", "environment-change"],
+      "requiredInputs": ["revision", "method", "change", "validation"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "diff", "codeProvenance", "checkResults", "deviations"]
+    },
+    "experiment.launch": {
+      "role": "Experiment Runner",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read", "edit", "launch"],
+      "allowedActions": ["read", "edit", "validate", "launch"],
+      "requiredInputs": ["revision", "protocol", "runId", "command", "environment"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "runId", "processIdentity", "runState", "command", "logLocations", "exitEvidence", "rawMetrics"]
+    },
+    "experiment.retry": {
+      "role": "Experiment Runner",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read", "edit", "launch"],
+      "allowedActions": ["read", "edit", "validate", "launch"],
+      "requiredInputs": ["revision", "protocol", "runId", "command", "environment", "previousRun"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "runId", "previousRun", "retryReason", "processIdentity", "runState", "command", "logLocations", "exitEvidence", "rawMetrics"]
+    },
+    "experiment.terminate": {
+      "role": "Experiment Runner",
+      "defaultTier": "standard",
+      "allowedTiers": ["standard", "critical"],
+      "requiredActions": ["read", "edit", "terminate"],
+      "allowedActions": ["read", "edit", "terminate"],
+      "requiredInputs": ["revision", "runId", "processIdentity", "reason"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "runId", "processIdentity", "terminationReason", "runState", "logLocations", "exitEvidence"]
+    },
+    "experiment.design": {
+      "role": "Experiment Designer",
+      "defaultTier": "critical",
+      "allowedTiers": ["critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "question", "constraints"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "design", "controls", "decisionCriteria"]
+    },
+    "evidence.audit": {
+      "role": "Evidence Auditor",
+      "defaultTier": "critical",
+      "allowedTiers": ["critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "claim", "evidence"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "claimEvidenceAlignment", "confounders", "verdict"]
+    },
+    "review.critic": {
+      "role": "Critic",
+      "defaultTier": "critical",
+      "allowedTiers": ["critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "requiredInputs": ["revision", "artifact", "criteria"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "findings", "validationGaps"]
+    },
+    "dispute.moderate": {
+      "role": "Debate Moderator",
+      "defaultTier": "critical",
+      "allowedTiers": ["critical"],
+      "requiredActions": ["read"],
+      "allowedActions": ["read"],
+      "allowedDelegatedActions": ["read", "validate"],
+      "requiredInputs": ["revision", "issue", "positions", "moderationBasis"],
+      "requiredEvidence": ["taskId", "inputRevision", "status", "evidence", "gaps", "callUsage", "requestedModel", "actualModel", "positions", "evidenceChecks", "resolution", "remainingDisagreements"]
+    }
+  }
+}

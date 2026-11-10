@@ -19,6 +19,8 @@ disable-model-invocation: false
 
 首次执行实际读取[科研协作协议](../../../research-guides/orchestration.md)，继承任务 ID、输入 revision、权限和剩余子 Agent 配额；主持人和参与者均计入父级分支预算。普通读取不扣子 Agent 配额，返回时报告实际消耗与版本，不写活动 root 的共享状态。
 
+首次派工前实际读取[任务契约](../../../research-guides/task-contracts.md)和[集中路由配置](../../../research-guides/model-routing.json)，采用争议主持及参与者任务各自的默认档位；没有执行工具时按同一配置与真实白名单等价检查。仅继承可调用后代需要的只读/验证授权，不接收或转授源码修改、启动和终止权限。返回包按配置的证据字段供父级验收；补证后再次调用参与者属于新调用，不能假定原 worker 续接。
+
 ## 启动条件
 
 只有以下条件同时满足才进入 Debate：

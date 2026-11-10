@@ -32,11 +32,14 @@
 !/docs/skill-validation.md
 !/docs/research-orchestration-validation.md
 !/docs/research-agent-collaboration-plan.md
+!/docs/research-agent-v4-deployment.md
 !/docs/research-agent-collaboration-discussion.md
 !/docs/agent-content-review.md
 !/docs/discussions/research-proposal-and-record-layout.md
 !/docs/discussions/archive/research-proposal-and-record-layout.md
 !/scripts/validate-research-framework.cjs
+!/scripts/resolve-research-task.cjs
+!/scripts/research-routing.test.cjs
 
 # ------------------------------------------------------------
 # Curated User Layer
@@ -49,6 +52,7 @@
 
 # Shared research methods (keep later secret exclusions in force).
 !/research-guides/**/*.md
+!/research-guides/model-routing.json
 
 # ------------------------------------------------------------
 # Defense-in-depth: never track common secret material even

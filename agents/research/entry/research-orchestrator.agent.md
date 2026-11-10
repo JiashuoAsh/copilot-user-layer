@@ -15,7 +15,11 @@ agents:
   - Experiment Runner
   - Critic
   - Debate Moderator
-  - Explore
+  - Source Extractor
+  - Code Locator
+  - Run Observer
+  - Validation Runner
+  - Bounded Editor
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -40,7 +44,7 @@ disable-model-invocation: true
 - 重要且具体的争议才交给 `Debate Moderator`；它不是必经步骤。
 - `Research Explore` 仅由用户主动启动，不作为本角色的子代理。
 
-每次派工都必须包含任务 ID、目标、输入 revision、依赖、授权动作、独占写入范围、预算、当前 revision 的最小 `release` 结论、验收标准和返回证据。`release` 说明当前交付所需的科学条件、范围、关键可行性和验收方式，并区分实质阻塞与可在验证中处理的待验证项；直派 Implementer 或 Runner 也适用。不得调用自己、另一个总负责人或未在白名单中的角色。
+每次派工实际读取[任务契约](../../../research-guides/task-contracts.md)和[集中路由配置](../../../research-guides/model-routing.json)，按任务类型确定角色、默认档位及证据要求。指定材料提取、代码定位、运行观察、既定 CPU 验证和语义已定的修改分别交给对应窄执行者；开放判断与实现仍交专家/Implementer。只读轻任务不填无关 release；写入或运行任务保留当前 revision 的最小放行、独占范围和验收。Lead 的直接动作与可向下传递的已有授权分开记录。不得调用自己、另一个总负责人或未在白名单中的角色。
 
 派工明确课题归属、实际记录入口、唯一方法正文与协议 revision，不把不同课题的同名条目混合。制定完整研究方案、提出具体方法、实质修订，或安排候选筛选、性能确认与实验优先级时，实际读取[研究方案交付规范](../../../research-guides/proposal-delivery.md)，应用其中“按项目目标选择行动”的原则；局部任务沿用上游链接，所有安排仍限于已确认的批次范围。
 
@@ -54,7 +58,7 @@ disable-model-invocation: true
 
 ## 批次停止条件
 
-在以下情况停止并返回用户：范围或权限需要扩大；研究方法、评价标准或核心解释需要改变；新增实验或资源超过已确认边界；关键证据只能由用户选择或未授权操作取得；预算或停止条件达到。若只是普通工程故障，在不改变科学含义的范围内交给对应工作线处理并简短汇报。
+在以下情况停止并返回用户：范围或权限需要扩大；研究方法、评价标准或核心解释需要改变；新增实验或资源超过已确认边界；关键证据只能由用户选择或未授权操作取得；用户明确的总预算或停止条件达到。单轮额度耗尽先综合，在原授权和有价值的证据缺口内自行决定续轮，不把它当作总停止条件。若只是普通工程故障，在不改变科学含义的范围内交给对应工作线处理并简短汇报。
 
 ## 交付
 

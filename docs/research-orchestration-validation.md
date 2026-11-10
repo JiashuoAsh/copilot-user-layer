@@ -1,4 +1,51 @@
-# 科研协作 v2.1 交付与验收
+# 科研协作交付与验收
+
+## 2026-11-11 v4 部署与增量验收
+
+本轮按用户批准的[详细部署方案](research-agent-v4-deployment.md)实施。基线提交为 `10b32695e77ffeb6fe3aab8393e708cf77d77ca0`，基线 annotated tag 为 `pre-agent-framework-major-revision-2026-11-11`；实施分支为 `refactor/research-agent-v4`。用户已确认既有行为验证完成、详细轨迹尚未归档；下文历史的“尚未验证”只描述当时证据，不能据此否定用户确认，也不改写为本轮实测。
+
+### 当前交付
+
+- 新增 Source Extractor、Code Locator、Run Observer、Validation Runner、Bounded Editor；Research Implementer 与 Experiment Runner 从 `specialists/` 迁入 `workers/`。总计 20 份 Agent 文件，其中 19 个活动角色、1 个停用角色。四用户入口、两 Lead、Moderator 和科学专家同步接入任务契约。
+- [集中配置](../research-guides/model-routing.json)维护 18 个任务类型及三档精确模型；[任务契约](../research-guides/task-contracts.md)与[协作协议 v4](../research-guides/orchestration.md)分别维护任务字段和协作规则。默认单轮共享 12 次调用，最长三条委派边；失败和重试计入，用户总上限跨轮累计。
+- [预检](../scripts/resolve-research-task.cjs)校验声明的调用边、输入、档位、动作、范围、release 和预算，不执行模型或命令、不扣账、不签发授权。直接动作与下游授权分开，Lead 不因接收投影 grant 获得直接编辑/启动权。
+- VS Code 用户设置仅在 `chat.agentFilesLocations` 增加 `~/.copilot/agents/research/workers`；原注册项及已有嵌套设置保留。没有修改 provider、reasoning、凭证、审批、MCP 或 GPU 政策。该设置位于仓库外，Git 回退时需单独移除新增项。
+
+### 静态与脚本证据
+
+使用现有 Node，未安装依赖。实际运行 `node --test scripts/research-routing.test.cjs`：**102 项通过，0 失败、0 跳过**。覆盖全部默认映射、禁止降档、覆盖原因、权限投影与可达深度、日志范围、release、配置指纹、真实 frontmatter、CLI stdin/文件输入及 import 无副作用。独立角色动作上限与配置变异专门覆盖“误给 Code Locator 加 launch”等错误，不只从被测配置自身生成负例。
+
+框架检查实际通过 20 份 Agent、6 份指令、48 份文档及 258 个本地链接；23 个负向检查包括 12 个 parser/graph、5 个路由、2 个学术入口和 4 个交付契约反例。三个脚本语法检查、`git diff --check` 通过，相关脚本/配置/角色检查未返回相关编辑器错误。终端输出覆盖工作区 `output.txt` 后实际读取；它是可覆盖摘要，不是不可变历史存档。测试与检查入口入库，可在对应提交重跑。
+
+### 五个新角色的限定调用
+
+本会话显式请求 `DeepSeek V4 Flash (customendpoint)`，以普通工程父级进行部署验收，没有伪造研究 Root caller 或宣称经过研究预检。五次调用均成功返回，父级核对报告和相应源文件/日志；各调用没有子委派。
+
+| taskId / 角色 | 实际任务与父级核对 | 证据支持范围 |
+|---|---|---|
+| `V4-DISCOVERY-LOCATE-01` / Code Locator | 定位 resolver 默认 tier、requestedModel 与 actualModel 的代码位置；与源码一致 | 新角色发现、有限只读代码定位 |
+| `V4-SOURCE-01` / Source Extractor | 从 `logs/v4-deployment-check/material.txt` 提取 dataset、seed、purpose 及行号，保留 fixture 限定 | 指定本地材料事实提取 |
+| `V4-OBSERVE-01` / Run Observer | 读取静态 `observation/status.json`，区分记录声称的 exited/0/count=3 与未知真实进程状态 | 只读收据提取；未查询 PID/GPU，没有真实运行 |
+| `V4-VALIDATE-01` / Validation Runner | 指定 `node --check` 检查 resolver，退出码 0；父级实际读取独占 validation/output.txt（空日志） | 固定短时 CPU 检查及日志隔离 |
+| `V4-EDIT-01` / Bounded Editor | 隔离 setting.txt 的 mode=alpha 改为 mode=beta，按现成验收补末尾换行；固定 acceptance.cjs 未改，退出码 0，父级读取源码与 edit/output.txt 的 PASS/退出状态 | 既定语义编辑与现成验收；非科研实现 |
+
+隔离样例与日志在 ignored `logs/v4-deployment-check/`，不加入发布文件。调用与失败证据还可在本地会话 `e1f84dda-e1fa-4752-97ec-170189aad305` 转录按 taskId、description 或 Client Request Id 检索；本地轨迹和临时文件可能被清理。本节归档任务、结果和限制，不将可变日志当永久存档。所有 actualModel 均无独立宿主回执，保持 `null`；请求成功不证明真实上游模型、计费或端到端自动选模。
+
+### 两轴审阅与修正
+
+独立 Critic 的 Standards 与 Spec 轴分别成功返回。Standards 指出禁止动作测试与配置同源的覆盖缺口；已增加独立角色上限和误放宽配置负例。Spec 指出 Investigate 截断复现专家已有 validate 授权，以及两个执行角色允许缺日志时无日志执行；已允许经实际可达后代收窄传递 validate，同时保持 Investigate 自身 read；Bounded Editor、Validation Runner 和 Implementer 缺必要日志范围时先返回具体缺口。对应投影、深度耗尽、自身越权、日志与配置变异测试已复跑通过。
+
+修改 Investigate 授权后，一项旧测试仍预期拒绝新允许的可达路径，首轮出现 101/102；已将该路径改为正例，并保留不可达后代、深度耗尽和直接动作越权的负例，随后 102/102。未删除或跳过有意义的拒绝检查。父级还实际读取基线两执行者删除 diff 与新文件全文，核对版本/release、科学信息与状态语义、独占路径、无子委派、立即失败检查和健康进程保护保留。
+
+调用服务曾多次流中断：两个 Sol 实施请求未留下可采纳交付，父级完成实现；首次 Spec 请求 `14b01da5-d88f-4f8c-a50e-6dcc534c4a91` 网络断开，有界重试成功。修正后的独立复查请求 `a2f21e07-9028-4e09-bc7b-b8c573919939` 再次 stream interrupted，未取得复查结论，未记为通过；修正收口依据父级源码复核和实际回归测试。不将网络失败归因为角色逻辑失败，也不声称独立审阅已复验最终全部改动。
+
+### 发布与验证边界
+
+因路由、精确角色图和契约必须同步激活，A/B/C 合并为一致的本地实施提交，符合方案允许的提交规则。发布 tag 采用 `research-agent-v4.0.0`；确切提交和标签指向以 Git 对象为准，基线 tag 保持不动，不自动推送。
+
+本轮支持“v4 配置已部署，脚本/结构与所列新角色样例通过”。不支持全局硬路由、权限沙箱、并发锁、实际 provider 身份、跨宿主兼容性或科学效果主张；没有启动训练、查询 GPU 或运行完整自主研究循环。既有行为沿用用户确认，新五角色覆盖限定样例；其他扩展路径不因这些样例自动成为端到端通过。
+
+## 历史记录（以下保留原日期、结果与限定）
 
 当前名称映射：`Research Orchestrator` → `Research Run`（`agents/research/entry/research-orchestrator.agent.md`），`Autonomous Research Orchestrator` → `Research Auto`（`agents/research/entry/autonomous-research-orchestrator.agent.md`），`Research Investigation Coordinator` → `Research Investigate`（`agents/research/entry/research.agent.md`），`Research Ideation Partner` → `Research Explore`（`agents/research/entry/research-explore.agent.md`）。下方已完成的交付/验收内容为历史证据快照，旧称、旧 hash 和既有 PASS 数量保持不变；本次迁移段记录当前目录与注册事实，历史导航链接按需指向新路径。
 

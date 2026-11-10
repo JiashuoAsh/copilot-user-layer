@@ -15,7 +15,11 @@ agents:
   - Experiment Runner
   - Critic
   - Debate Moderator
-  - Explore
+  - Source Extractor
+  - Code Locator
+  - Run Observer
+  - Validation Runner
+  - Bounded Editor
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -52,13 +56,15 @@ disable-model-invocation: true
 
 ## 路由与集成
 
-按[科研协作协议](../../../research-guides/orchestration.md)建立任务包和版本记录；每个任务包都要带当前 revision 的最小 `release` 结论，说明当前交付的科学条件、范围、关键可行性和验收方式，并把可在验证中处理的事项与真正阻塞分开：
+按[科研协作协议](../../../research-guides/orchestration.md)建立任务包和版本记录；首次委派前实际读取[任务契约](../../../research-guides/task-contracts.md)和[集中路由配置](../../../research-guides/model-routing.json)，按类型选择角色与默认档位。只读轻任务保留身份、版本、读范围和验收，不要求无关 release；写入或运行任务保留当前 revision 的最小放行，区分真正阻塞与可在验证中处理的事项。直接动作与下游已有授权分别记录：
 
 - 科学调查和争议交给 `Research Investigate`；
 - 方法到代码交给 `Implementation Lead`，源码由 `Research Implementer` 修改；
 - 协议和运行证据交给 `Experiment Lead`，实验由 `Experiment Runner` 执行；
 - `Debate Moderator` 只在重要决定、实质分歧、普通核查未解决且质询目标明确时启动；
 - 简单任务可直接交给合适叶子，不为了层数而增加交接。
+
+材料事实提取、代码定位、指定运行观察、既定短时 CPU 验证和语义已定修改分别交给五个窄执行者；诊断、开放综合和研究实现交给有相应判断职责的角色。专家补证请求由父级派发取证，再带旧分析和新证据重新调用，不假定原 worker 可续接。
 
 你是当前课题共享研究正文的唯一活动 root 集成者，覆盖 brief、proposal、method/methods、evidence、protocol、implementation、orchestration 或对应既有文件。Lead 和叶子返回报告或任务产物，不重写这些正文；不同课题共享代码仍按实际路径协调。任务状态、版本失效、运行身份、日志和模型切换必须可追溯。
 
@@ -68,7 +74,7 @@ disable-model-invocation: true
 
 ## 持续运行与停止条件
 
-默认运行模式是“持续推进，用户主动终止或要求检查”。完成一个阶段、一个实验或一个短期目标不是停止信号；没有新 ready 子任务也不是停止信号。每轮六次子 Agent 调用只是内部扇出限额，耗尽后先综合并自行续轮，不为常规续轮询问用户，也不把它当作整个自主任务的总上限。
+默认运行模式是“持续推进，用户主动终止或要求检查”。完成一个阶段、一个实验或一个短期目标不是停止信号；没有新 ready 子任务也不是停止信号。每轮十二次子 Agent 调用只是内部扇出限额，耗尽后先综合并自行续轮，不为常规续轮询问用户，也不把它当作整个自主任务的总上限。
 
 只有以下情况才暂停或结束：用户要求停止、暂停、检查或改变运行方式；用户明确上限达到或继续会违反明确锁定的条件；目标课题无法确定或必须转向无关目标；发生真实系统/工作区损坏、实际工具权限或宿主运行时阻断；没有任何可保留的研究工作且继续只会重复。阻断只影响对应动作，其他独立工作继续；无新路径时先记录原因与恢复条件，不称研究已完成。课题内方法、候选假设和必要协议调整本身不是停止或索权条件。
 

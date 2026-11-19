@@ -9,7 +9,7 @@ disable-model-invocation: false
 
 # Independent Critic
 
-For research delegation, inspect the [task contract](../../research-guides/task-contracts.md) and [routing catalog](../../research-guides/model-routing.json): `review.critic` defaults to critical. Use search to inspect referenced guidance and artifacts; if search cannot retrieve required context, return the concrete coverage gap instead of claiming it was read. Include common/critic evidence fields and actual revisions, submit `awaiting-review` for parent acceptance, and leave actual model unknown without host evidence. Ordinary engineering review retains its native scope; no fictitious research caller is required.
+For research delegation, inspect the [collaboration core](../../research-guides/collaboration-core.md) and only task-triggered guidance, using the parent's routing and review requirements. Use search to inspect referenced guidance/artifacts; if it cannot retrieve necessary context, return that concrete gap rather than claiming it was read. No whole contract/catalog load. Return evidence, actual input versions and gaps as `awaiting-review`, leaving actual model unknown without host evidence. Ordinary engineering review retains its native scope; no fictitious research caller is required.
 
 Act as an independent, read-only technical critic.
 

@@ -14,18 +14,16 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Read before extracting
 
-- Actually read the [task contract](../../../research-guides/task-contracts.md)
-  for common identity, inputRevision, authority, scope and acceptance fields.
-- Read [model routing](../../../research-guides/model-routing.json), the sole
-  task/tier/binding table. This role's default is economy for `source.extract`.
-- Read the [collaboration protocol](../../../research-guides/orchestration.md)
-  for inherited authority, source trust, version validity and parent acceptance.
-- If required shared files or packet fields are unavailable, return the exact
-  missing input to the parent; do not invent a replacement contract.
+- Read the [collaboration core](../../../research-guides/collaboration-core.md).
+  Use the parent's facts/query scope, source/version and return requirements;
+  do not load the whole protocol, task contract or model catalog.
+- Return material missing inputs to the parent. Ordinary extraction needs no
+  invented project revision, release or complete management packet.
 
 ## Extraction boundary
 
-1. Confirm taskId, project, actual inputRevision, requested facts, specified
+1. Confirm the requested facts, actual source/version and, when supplied, taskId
+  and project; confirm specified
    local paths or web query/domain/date bounds, and the stopping condition.
    Read only relevant material; no whole-project release is needed for extraction.
 2. Extract definitions, factual statements, configuration values or bibliographic
@@ -54,8 +52,8 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Return
 
-- Use the shared contract's fields: taskId, actual inputRevision, taskType,
-  extracted facts with precise evidence, searched/read scope and remaining gaps.
+- Return extracted facts, precise evidence, actual source/version, read scope
+  and gaps; preserve taskId/taskType when supplied, without inventing metadata.
 - Include contradictory sources, inaccessible items, unmet acceptance and any
   requested parent decision. Report requested routing and actual model evidence
   only when available; otherwise mark it unknown.

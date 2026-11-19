@@ -14,18 +14,15 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Read before locating
 
-- Actually read the [task contract](../../../research-guides/task-contracts.md)
-  for common identity, inputRevision, read scope and acceptance fields.
-- Read [model routing](../../../research-guides/model-routing.json), the sole
-  task/tier/binding table. This role's default is economy for `code.locate`.
-- Read the [collaboration protocol](../../../research-guides/orchestration.md)
-  for input validity, ownership, evidence and parent acceptance.
-- Return missing shared files or material packet gaps to the parent; do not
-  infer a current revision from a filename or replace the task contract.
+- Read the [collaboration core](../../../research-guides/collaboration-core.md).
+  Use the parent's code/read scope, actual snapshot and return requirements;
+  do not load the whole protocol, task contract or model catalog.
+- Return material missing inputs to the parent; ordinary location needs no
+  whole-project release or invented revision. Cite the source actually inspected.
 
 ## Locate and stop
 
-1. Confirm taskId, project/worktree, actual inputRevision, named symbols or
+1. Confirm the actual code/worktree snapshot, taskId when supplied, named symbols or
    behavior to locate, permitted read roots and the requested depth/stop boundary.
    A location task does not require a whole-project implementation release.
 2. Search definitions, imports, references, configuration bindings and existing
@@ -54,8 +51,8 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Return
 
-- Use shared fields: taskId, actual inputRevision, taskType, paths/line anchors,
-  observed call/config relationships, reading scope and evidence.
+- Return actual code snapshot/source, paths/line anchors, observed call/config
+  relationships, reading scope and evidence; preserve taskId/taskType if supplied.
 - List unresolved relationships, inaccessible files, unmet acceptance and concrete
   questions for the parent. Do not claim a runtime trace from static reading.
 - Include routing/model evidence when available, otherwise unknown. Submit as

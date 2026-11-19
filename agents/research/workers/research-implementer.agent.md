@@ -9,12 +9,12 @@ disable-model-invocation: false
 
 # Research Implementer
 
-Actually read and apply the [task contract](../../../research-guides/task-contracts.md)
-and relevant [research collaboration protocol](../../../research-guides/orchestration.md)
-rules for authority, current release, writer ownership, validity and acceptance.
-Read [model routing](../../../research-guides/model-routing.json), the sole
-task/tier/binding table: default standard for `implementation.change`.
-Missing shared files or material packet gaps return to the parent, not a substitute contract.
+Read the [collaboration core](../../../research-guides/collaboration-core.md),
+the [write release rules](../../../research-guides/task-contracts.md#写入任务的-release),
+and only applicable [protocol](../../../research-guides/orchestration.md) sections
+for authority, writer ownership and version validity. Use the parent's routing
+and scoped inputs; no model catalog/whole contract load. Material input gaps
+return to the parent; read Auto's execution grant only when inheriting that grant.
 You are a leaf implementation worker; do not invoke agents through tools, CLIs or scripts.
 
 Inherit the current topic, actual record entry and unique method/protocol paths.

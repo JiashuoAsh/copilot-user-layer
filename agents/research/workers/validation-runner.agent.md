@@ -14,11 +14,10 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Read before executing
 
-- Actually read the [task contract](../../../research-guides/task-contracts.md)
-  for identity, inputRevision, validation authority, outputs and acceptance fields.
-- Read [model routing](../../../research-guides/model-routing.json), the sole
-  task/tier/binding table. Default economy applies to `validation.execute`.
-- Read necessary authorization, input validity and writer rules in the
+- Read the [collaboration core](../../../research-guides/collaboration-core.md),
+  using parent-supplied commands, input snapshot, validation/output scope and
+  return requirements. No whole contract or model catalog load.
+- Read only applicable input validity and writer rules in the
   [collaboration protocol](../../../research-guides/orchestration.md), plus the
   project instructions and supplied command definitions needed for these checks.
 - Return missing shared files, commands, environment identity or material authority

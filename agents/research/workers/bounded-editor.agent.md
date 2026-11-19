@@ -14,10 +14,9 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Read before editing
 
-- Actually read the [task contract](../../../research-guides/task-contracts.md)
-  for identity, inputRevision, edit/validation authority, release and writer fields.
-- Read [model routing](../../../research-guides/model-routing.json), the sole
-  task/tier/binding table. This role's default is economy for `edit.bounded`.
+- Read the [collaboration core](../../../research-guides/collaboration-core.md)
+  and the [write release rules](../../../research-guides/task-contracts.md#写入任务的-release).
+  Use the parent's routing and scoped inputs; no model catalog/whole contract load.
 - Read necessary authorization, revision, ownership and release rules in the
   [collaboration protocol](../../../research-guides/orchestration.md), project
   instructions, relevant source, existing tests and user changes.

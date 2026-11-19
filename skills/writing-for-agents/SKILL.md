@@ -2,7 +2,7 @@
 name: writing-for-agents
 description: "Use when creating or editing agent-consumed documents: skills, instructions, prompts, agents, AGENTS.md, CLAUDE.md, or referenced guidance. Focus on discoverability, progressive disclosure, clear completion criteria, and avoiding stale duplication."
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 # Writing for agents

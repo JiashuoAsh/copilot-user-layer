@@ -14,15 +14,14 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
 
 ## Read before observing
 
-- Actually read the [task contract](../../../research-guides/task-contracts.md)
-  for task/run identity, inputRevision, authority, read scope and acceptance.
-- Read [model routing](../../../research-guides/model-routing.json), the sole
-  task/tier/binding table. This role's default is economy for `run.observe`.
-- Read necessary ownership, validity and status rules in the
+- Read the [collaboration core](../../../research-guides/collaboration-core.md),
+  using the parent's run identity, scope, routing and return requirements.
+  Read only task-relevant ownership, validity and status sections in the
   [collaboration protocol](../../../research-guides/orchestration.md), and apply
   [Experiment Execution](../../../instructions/experiment-execution.instructions.md)
   for lightweight identity and progress checks and applicable check cadence.
-- Missing shared files or run identity go to the parent; do not guess a PID.
+- Missing run identity or actual authority goes to the parent; do not guess a
+  PID. Do not load the model catalog or unrelated contract/Auto sections.
 
 ## Bounded observation
 

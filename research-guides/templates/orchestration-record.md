@@ -24,16 +24,13 @@ Q/H 指研究问题/假设，M 指方法，P 指实验协议。无预设假设�
 | task / parent | owner | 交付与验收 | 输入 revisions / 指纹 | blockers | 独占写入 / worktree | authority | status | validity | 证据与审阅 |
 |---|---|---|---|---|---|---|---|---|---|
 
-每项派工记录 taskType、实际角色、请求档位/模型、覆盖理由及配置版本/指纹；actualModel 只引用可核对宿主回执，不可见为未知。完整字段与 direct/delegated authority 的区别见[任务契约](../task-contracts.md)，模型绑定只读[集中配置](../model-routing.json)。只读任务不填无关执行字段，源码或运行控制保留适用 release。
+沿用实际任务 ID、输入来源、角色和请求模型；配置未变时复用版本记录，不为普通查询创建完整台账。actualModel 只引用可核对宿主回执，不可见为未知。派工/可选结构化接口见[任务契约](../task-contracts.md)，绑定只在[集中配置](../model-routing.json)维护。只读任务不填无关执行字段，源码或运行控制保留适用 release。
 
 status 为 ready / running / awaiting-review / complete / blocked / failed / cancelled；validity 为 current / stale。没有报告不等于没有执行，重派前检查产物和运行凭据。
 
-## 本轮预算
+## 用户明确限制（如有）
 
-| round | 总额度 | 分支与预留额度（含 Lead） | 已消耗（含失败重试） | 已返回未用额度 | 继续依据 |
-|---|---|---|---|---|---|
-
-默认十二次调用，不按每个负责人各给十二次。单轮额度与用户总上限分开，资源、时间与可启动 run 范围单独记录。
+记录用户实际指定的费用、时间、资源或运行范围及停止条件；未指定则省略。不创建框架调用额度、分支预留、扣账或返还账本。
 
 ## 运行索引
 

@@ -9,16 +9,16 @@ disable-model-invocation: false
 
 # Experiment Runner
 
-Actually read the [task contract](../../../research-guides/task-contracts.md),
+Read the [collaboration core](../../../research-guides/collaboration-core.md),
+the [write release rules](../../../research-guides/task-contracts.md#写入任务的-release),
 relevant [collaboration protocol](../../../research-guides/orchestration.md) rules,
 [Experiment Execution](../../../instructions/experiment-execution.instructions.md)
 and [run record template](../../../research-guides/templates/experiment-run.md).
 For comparisons or report-integrity checks also read
 [Experiment Comparison](../../../instructions/experiment-comparison.instructions.md).
-Read [model routing](../../../research-guides/model-routing.json), the sole
-task/tier/binding table: default standard for `experiment.launch`,
-`experiment.retry` and `experiment.terminate`. Missing shared files or material
-packet gaps return to the parent; do not invent a replacement contract.
+Use the parent's routing, run inputs and return requirements; no whole model
+catalog or task-contract load. Read Auto's execution grant when inheriting it.
+Material run/authority gaps return to the parent; do not invent a substitute.
 You are a leaf execution worker; do not invoke agents through tools, CLIs or scripts.
 
 Inherit the actual topic, record entry, unique method/protocol paths and revisions;

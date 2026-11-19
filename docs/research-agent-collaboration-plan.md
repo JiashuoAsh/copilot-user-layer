@@ -1,12 +1,12 @@
 # 科研多 Agent 协作：总体规划与部署路线
 
-> **历史规划（v2/R2，现已由 v4 替代）：** 本文保留旧方案、批准过程和当时验收状态，不再集中维护当前运行规则。当前详细方案见[科研 Agent v4 部署方案](research-agent-v4-deployment.md)，有效规则见[协作协议](../research-guides/orchestration.md)、[任务契约](../research-guides/task-contracts.md)和[路由配置](../research-guides/model-routing.json)。旧称、旧目录树、六次额度和 Luna 草案都是历史。用户于 2026-11-11 确认旧行为已验证、尚未归档；不能从下方历史缺项推出当前尚未验证，也不能伪造原始轨迹。
+> **历史规划（v2/R2，后续由 v4、R13 和 R14 迭代）：** 本文保留原方案、批准过程和当时验收状态，不维护当前运行规则。现行 Research Context 流程见[整改记录 R14](discussions/agent-framework-remediation.md#9-2026-11-19research-context-工作流重构)及[Research Context Agent](../agents/research/entry/research-context.agent.md)；其他有效规则见[协作协议](../research-guides/orchestration.md)、[任务契约](../research-guides/task-contracts.md)和[路由配置](../research-guides/model-routing.json)。旧角色名称、旧目录快照、已撤回的配额与模型草案均属历史。下文中的“当前”“待批准”“待部署”仅指对应日期的记录状态，不代表现在的状态。
 
 更新：2026-11-03。状态：**R2 全案已批准并完成配置部署；静态与独立内容审阅通过，真实用户入口行为仍未验证**。共享 guide、四入口、工作线契约、阶段技能、模板和检查器已同步，名称、工具、调用图与设置未变。既有失败及本次检查边界见[验收记录](research-orchestration-validation.md#2026-11-03-研究方案与课题记录部署)，不将历史运行证据升级为本次行为通过。
 
-本文件集中维护当前架构、部署阶段和待决定事项。它是面向用户的规划，不是 Agent 自动执行指令，不覆盖已有任务权限。首版配置已按本文件写入，但实际调用、模型选择和端到端行为仍以集中验收证据为准。历史用户评注、相关回应和决定演变统一保存在[讨论与决策归档](research-agent-collaboration-discussion.md)中；以后在此更新当前决定及原因，不以聊天中的临时建议直接改运行配置。
+本文以下内容是历史规划快照，不再集中维护当前架构、部署阶段或待决定事项。它不是 Agent 执行指令，也不覆盖现行权限。历史用户评注、回应与决定演变见[讨论与决策归档](research-agent-collaboration-discussion.md)；当前运行规则、整改状态和新验证证据分别以 Agent/指南、[整改主稿](discussions/agent-framework-remediation.md)和[验收记录](research-orchestration-validation.md)为准。
 
-Agent 正文审查发现的问题、推荐方案、原因和处理状态统一维护在[内容审查问题清单](agent-content-review.md)；排查或修订 Agent 内容时读取该清单，运行证据仍以验收记录为准。
+历史 Agent 内容审查问题见[内容审查记录](agent-content-review.md)。该记录不是当前整改队列；当前 Research Context 工作流问题及处理状态见[整改主稿](discussions/agent-framework-remediation.md)，运行证据见验收记录。
 
 **阅读与授权边界：** 本文分别记录原始基线、当前事实、已确认决定和候选建议。历史评注和回应见[讨论与决策归档](research-agent-collaboration-discussion.md)，问句不是批准依据。当前名称映射：`Research Orchestrator` → **Research Run**，`Autonomous Research Orchestrator` → **Research Auto**，`Research Investigation Coordinator` → **Research Investigate**，`Research Ideation Partner` → **Research Explore**。四个入口的当前文件均位于 `agents/research/entry/`，工作线位于 `coordination/` 和 `specialists/`，停用角色位于 `inactive/`。历史快照、引文及验收证据保留旧称，导航链接使用新路径。迁移不改变权限、行为、模型或调用图。自主入口的现行默认执行授权见[共享协议](../research-guides/orchestration.md#自主模式默认执行授权)，它不替代批次入口规则。
 

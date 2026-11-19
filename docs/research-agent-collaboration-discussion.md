@@ -1,6 +1,6 @@
 # 科研多 Agent 协作：讨论与决策归档
 
-本文件保存 `research-agent-collaboration-plan.md` 历次整理前的用户评注、相关回应摘要和决定演变。它是追溯记录，不是运行指令；当前采用的方案以[总体规划](research-agent-collaboration-plan.md)为准。
+本文件保存历史总体规划中的用户评注、回应摘要和决定演变。它是追溯记录，不是运行指令；其中“当前结果”只描述归档时的状态。现行运行规则以 Agent/指南和[框架整改主稿](discussions/agent-framework-remediation.md)为准；当前部署与验证证据见[验收记录](research-orchestration-validation.md)。
 
 ## 使用说明
 

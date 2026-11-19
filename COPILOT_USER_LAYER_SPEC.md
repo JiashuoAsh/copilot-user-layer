@@ -2,7 +2,7 @@
 
 > **Status:** v5 — Paper Reader, task-scoped loading and lightweight dispatch; real-task acceptance recorded separately
 > **Architecture baseline:** orchestrator-workers for research; native-first engineering retained
-> **Operational revision:** v5 / remediation R13 — unified evidence cycle and domain structure
+> **Operational revision:** v5 / remediation R14 — question-driven workstreams for Research Context; unified evidence cycle and domain structure remain in force.
 > **Last updated:** 2026-11-15
 > **Primary environment:** VS Code Copilot Agent
 
@@ -14,7 +14,7 @@ User-authorized domain-context extension (2026-11-13): `Research Context` is a s
 
 Approved R2 proposal-delivery and topic-record revision (2026-11-03) remains deployed; current rules are summarized in §6.9 and §18. Historical validation snapshots retain their scope. On 2026-11-11 the user confirmed existing behavior was already validated but not recorded; do not infer nonvalidation from old documentation gaps or invent a tool trace for that confirmation.
 
-Current decisions and remaining Q-003 are in [remediation R13](docs/discussions/agent-framework-remediation.md); the [v4 plan](docs/research-agent-v4-deployment.md) is historical. Roles start from the short [collaboration core](research-guides/collaboration-core.md), then read task-triggered protocol sections. [Orchestration](research-guides/orchestration.md) owns authority/state, [task contracts](research-guides/task-contracts.md) describe lightweight dispatch and an optional strict JSON interface, and the [catalog](research-guides/model-routing.json) owns model bindings. The resolver is optional preflight, not a dispatcher or sandbox. No artificial call/depth quotas remain in active role/guide instructions. Runtime results remain separate in [acceptance evidence](docs/research-orchestration-validation.md).
+Current decisions and remaining Q-003 are in [remediation R14](docs/discussions/agent-framework-remediation.md); the [v4 plan](docs/research-agent-v4-deployment.md) is a historical design record. Roles start from the short [collaboration core](research-guides/collaboration-core.md), then read task-triggered protocol sections. [Orchestration](research-guides/orchestration.md) owns authority/state, [task contracts](research-guides/task-contracts.md) describe lightweight dispatch and an optional strict JSON interface, and the [catalog](research-guides/model-routing.json) owns model bindings. The resolver is optional preflight, not a dispatcher or sandbox. No artificial call/depth quotas remain in active role/guide instructions. Runtime results remain separate in [acceptance evidence](docs/research-orchestration-validation.md); R14's live routing behavior remains to be observed in a natural task.
 
 ## Current agent-name and path migration
 
@@ -839,7 +839,7 @@ Capability changes should preserve the maintained ownership model unless the use
 
 # 12. Immediate Next Plan
 
-Current work follows [remediation R13](docs/discussions/agent-framework-remediation.md) and its adopted scope; Q-003 remains pending. R2 topic/proposal/default-authority rules remain in force. User-confirmed existing behavior and new-path evidence are recorded separately. N1–N5 below is the historical v1 plan, not a new test or approval queue.
+Current work follows [remediation R14](docs/discussions/agent-framework-remediation.md) and its adopted scope; Q-003 remains pending. R2 topic/proposal/default-authority rules remain in force. User-confirmed existing behavior and new-path evidence are recorded separately. N1–N5 below is the historical v1 plan, not a new test or approval queue.
 
 ## N1. Literature Scout Routing Patch — Next
 

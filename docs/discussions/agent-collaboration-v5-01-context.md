@@ -1,6 +1,6 @@
 # Agent 协作能力 v5 · 01：领域公共背景
 
-状态：**设计已收敛，配置已部署；协作行为存在待解决缺口**。整理版本：R14。更新：2026-11-13。
+状态：**背景职责与内容设计已部署；协作工作流按 R14 更新，真实行为仍待后续任务观察。** 更新：2026-11-19。
 
 本篇记录领域公共背景的已确认设计，承接 P-008 的背景部分与 Q-005。用户于 2026-11-13 批准部署；随后真实 CMTTA 建库日志显示全程零委派，原因与整改另见[框架问题与整改](agent-framework-remediation.md)。内容设计收敛不等于协作能力已经验收。
 
@@ -19,7 +19,7 @@
 
 Research Context 是独立用户入口，不是 Explore 的上级，也不是所有研究的必经中转。消费者按链接读取背景，局部缺口可查证并返回建议，无需每次启动整库维护。背景尚有缺口时仍可开展方向探索，但须保留相关假设与限制。
 
-当前实现允许 Context 调用六个只读调查角色，由主会话集成正文。**这是已部署的分工，不是不可更改的架构前提**；主体调查如何委派、专家是否需要独立产物写权，在整改文档中分别评估，不以最终正文单写者推导调查也应由单个 Agent 完成。
+当前运行入口与可调用角色见 [Research Context](../../agents/research/entry/research-context.agent.md)；该入口由问题驱动划分工作线，可直接派发边界明确的专家任务，并可把需持续决策的专题交给 Research Investigate。专题工作流及修改依据见[整改 R14](agent-framework-remediation.md#9-2026-11-19research-context-工作流重构)。Context 保留全局综合与公共正文集成；真实任务是否按该方式路由仍需后续观察。
 
 ## 2. 中立性、用户交互与内容准入
 
@@ -127,6 +127,6 @@ Explore 消费相关背景后形成候选，只对影响取舍的缺口补查；
 
 已确认：独立背景入口、领域与课题记录分离、中立证据准入、事实正文共读、按需维护、当前问题直接入口及可选关系图。批准仅覆盖本篇领域背景设计与部署，不覆盖其余 v5 设计。
 
-部署后的真实任务已确认 Research Context 指令进入请求，日志记录 55 次工具调用、零子 Agent 委派。它不再只是“入口发现尚未验证”的状态；该日志尚不能证明命名专家调用可成功，亦不能证明整库内容质量或零委派的因果解释。具体问题、假设及整改验证集中维护在[框架问题与整改](agent-framework-remediation.md)。
+历史真实任务曾记录主会话直接完成主体调查且未见委派；该轨迹推动了后续整改，但不能单独证明原因或判断新流程效果。当前问题诊断、R14 规则及验证边界集中维护在[框架问题与整改](agent-framework-remediation.md)和[路由观察记录](research-context-routing-observations.md)。
 
-本次只整理文档，没有修复协作行为或改写已部署权限。后续内容设计接续 [02 方向探索](agent-collaboration-v5-02-exploration.md)；[03 机制参考](agent-collaboration-v5-03-mechanisms.md)与 [04 执行方案](agent-collaboration-v5-04-execution.md)仍保留原讨论状态，不因本篇定稿而自动采用。
+本篇只记录领域背景设计与其决策来源；运行规则以 Agent 和指南为准，部署证据见[验收记录](../research-orchestration-validation.md)。后续方向设计见 [02 方向探索](agent-collaboration-v5-02-exploration.md)；[03 机制参考](agent-collaboration-v5-03-mechanisms.md)与 [04 执行方案](agent-collaboration-v5-04-execution.md)仍保留各自讨论状态，不因本篇或 R14 收敛而自动采用。

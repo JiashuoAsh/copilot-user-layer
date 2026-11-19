@@ -1,10 +1,10 @@
 # Agent 内容审查：问题、决定、实施与验证
 
-> 本文 AC 条目保留当时的问题与验收状态。当前架构已更新到 [v4](research-agent-v4-deployment.md)，执行者位于 `workers/`，活动 Research 注册目录有四个；用户确认旧行为已验证但轨迹未归档。下文旧数量、待验证措辞和六次额度不覆盖这一后续事实；运行规则以[协作协议](../research-guides/orchestration.md)、[任务契约](../research-guides/task-contracts.md)及[集中配置](../research-guides/model-routing.json)为准。
+> **历史审查记录（更新导航：2026-11-19）。** 下方 AC 条目保存 2026-11-03 前后发现的问题、决定和当时验证状态，不是现行架构说明或当前待办队列。其 v4 架构快照见[部署记录](research-agent-v4-deployment.md)；当前规则以 Agent/指南和[整改主稿](discussions/agent-framework-remediation.md)为准，当前验证以[验收记录](research-orchestration-validation.md)为准。旧入口名、数量、待验证表述和六次额度仅用于理解历史，不覆盖后续部署。
 
 当前名称映射：`Research Orchestrator` → `Research Run`，`Autonomous Research Orchestrator` → `Research Auto`，`Research Investigation Coordinator` → `Research Investigate`，`Research Ideation Partner` → `Research Explore`。现行 Agent 文件分布在 `entry/`、`coordination/`、`specialists/` 和 `inactive/`；VS Code 分别注册前三个活动 Research 子目录，`inactive/` 不注册。下文旧名称是历史问题/验收证据，保留用于追溯；导航目标使用当前路径。此次仅整理名称、目录、注册说明和文档导航，不改变角色权限、行为、工具、模型或调用图；静态迁移检查结果待父级补证。
 
-更新：2026-11-02。范围：当前 `agents/**/*.agent.md` 及其引用的共享契约。维护目的：集中记录内容审查问题和处理状态；本文不是 Agent 执行协议，不自动改变角色权限或批准推荐方案。
+原审查范围与更新时间：2026-11-02 至 2026-11-03。本文不是 Agent 执行协议，不自动改变角色权限或批准推荐方案。后续发现与状态不在本文续记，避免和现行整改/验收记录形成两套台账。
 
 当前结论：职责与调用架构总体可保留；AC-002 已被 2026-11-03 的统一调度决定替代，其余 AC-001 至 AC-006 已实施的修订仍待对应运行场景验证。本文区分用户决定、配置修改和运行验证，不把文字修改等同于行为通过。
 

@@ -1,5 +1,207 @@
 # 科研协作交付与验收
 
+## 2026-11-19 Research Context 工作流重构
+
+将 Context 入口从以角色为主的派工表改为问题驱动的工作线流程：确定交付问题、划分可独立验收的工作线、指定负责人、根据返回结果调整调查，最后由 Context 综合核查并写入公共正文。明确边界清楚的取证/深读可直派专家；需要在发现、选材、深读和比较间持续决策的专题可整体交给 Research Investigate，由其负责该专题的计划、续查和综合。Context 保留全局综合、决定性来源核查及公共正文集成；Investigate 不设为必经层，也不强制嵌套。
+
+更新范围包括 Research Context、Research Investigate、领域背景指南及框架静态契约。验证器现在检查工作流结构与专题责任归属，不再绑定旧标题/措辞。
+
+本地验证：`node scripts/validate-research-framework.cjs` 通过；`node scripts/research-routing.test.cjs` 通过 **10/10**；`git diff --check` 通过；四个改动文件的编辑器诊断无错误。框架验证当次检查 22 个 Agent、7 份指令、53 份文档及 318 个本地链接，并明确不测试实时嵌套或科学效果。
+
+验证边界：这些结果证明静态结构、路由回归和文档引用符合检查项，不证明运行中的 Context 会将适合的专题交给 Investigate，也不证明真实研究质量改善。后续以自然发生的完整领域任务观察工作线负责人、补查决策和最终综合；不为验收强制调用次数或额外角色。
+
+## 2026-11-15 R13：统一证据流程、领域结构与默认调用流程
+
+用户批准五项方案后，本轮已将统一领域知识库结构、统一证据闭环、Context 主持的默认子 Agent 分工、结果驱动的补查/返修，以及关键前提核查和纠错依赖回溯写入本地 Agent 与指南。Context 可直接组织 Literature Scout、Paper Reader、Research Investigate，并按需调用 Evidence Auditor 或 Reproducibility Engineer；Investigate 不再是所有任务的必经中间层。领域背景采用 `context/README.md` → `context/<domain>/README.md` 及固定职责文件，其他代码库未迁移。
+
+实际验证：在工作区运行 `node scripts/research-routing.test.cjs` 和 `node scripts/validate-research-framework.cjs`，标准输出与错误输出覆盖到 `output.txt` 后回读。路由测试 **10/10 通过，0 失败、0 跳过**；框架验证器通过，新增五项反向变异能分别拦住移除默认流程、改变 `topics/` 位置、移除关键前提直接来源核查、恢复任意小库合写和恢复局部提问免检等回退。未新增依赖。
+
+这些是文本、配置和静态合同检查，不是科研行为质量验收。未运行付费子 Agent、行为矩阵、provider 重测、科研实验或 GPU 查询；真实调研是否形成跨论文专题论证，仍需后续自然任务验证。Q-003 的 Auditor/Critic/Debate 整体调度方案仍待确认。
+
+## 2026-11-15 R7：近期覆盖、按需加载与遗留清理
+
+用户在[整改主稿](discussions/agent-framework-remediation.md)批准 Q-002、Q-004 并授权继续推进，原话已[归档](discussions/archive/agent-framework-remediation.md#r6r7近期窗口与按需加载获准推进)。Q-003 未明确批准，仍待确认；Auditor 操作解释已解决，不扩大为其他方案或实验授权。
+
+### 实际配置变更
+
+- [近期文献规则](../research-guides/literature-rules.md#近期文献覆盖)采用检索截止年份减二的 1 月 1 日至截止日，例如 2024-01-01 至 2026-11-15；Scout 将主题/同义词检索与相关官方论文集、录用列表或期刊在线记录补查结合，区分日期/版本并报告真实覆盖和缺口。局部问答不重复全领域补查。
+- 新增[公共核心](../research-guides/collaboration-core.md)，活动角色按任务选读指南/协议章节。派工者读取当前类型、档位和模型规则；叶子使用父级给出的选模及返回要求，不通读整个路由目录/契约。保留写入、Auto 继承授权、实验执行/比较的明确触发与读取入口，未改授权正文或 GPU 策略。
+- 普通只读派工可用自然语言，不强制完整 JSON、CLI 或逐字段人工预检；[严格解析器](../scripts/resolve-research-task.cjs)接口保留，写入/运行任务仍须核对实际范围、revision、release 和身份。移除 Lead、Moderator、模板及总规格中已知的默认额度、分支预留、扣账和固定人数条款，用户明确限制仍有效。
+- 五个科学专家可写父级指定的独占报告，默认仍为读取；映射增加可选 `edit`，Investigate 可转交既有报告写入授权但自身直接动作仍为 `read`。公共研究正文由 root 集成，专家不能因此改源码、运行实验或写外部资料库。语义范围是指令约束，不是文件系统沙箱。
+- Scout、Auditor、Designer、复现专家和背景指南的深读执行职责指向 Paper Reader；`paper-reading` 保留原方法与按需参考，没有为“精简”删除必要科学检查。入口、规格、蓝图和体验指南同步。
+
+### 本地证据与验证方式
+
+前置条件：已有 Node，无新增依赖。在用户层根目录执行 `node --test scripts/research-routing.test.cjs`、`node scripts/validate-research-framework.cjs` 和 `git diff --check`，stdout/stderr 覆盖到 `output.txt` 后实际读取。检查标准是相关断言通过、图和指令/引用合法、无差异空白错误；不调用付费模型。
+
+当前路由回归 **10/10 通过，0 失败或跳过**；新增用例覆盖五个科学专家报告写入是可选动作，缺路径/release 拒绝、具有分配信息可解析，以及 Investigate 可转交报告授权但不能获得直接编辑。原有角色白名单、模型、CLI、动作和 release 回归保留。静态检查通过 22 Agent、7 指令、53 文档和当次 312 个本地文件链接；新增分层加载负例覆盖叶子误加载目录、缺公共核心、缺近期窗口/Scout 指针、恢复旧额度。链接数随本段文档同步增加，不把数字作为质量指标。
+
+实际修正过程：增加专家编辑工具时，三个多行 frontmatter 的 `edit` 项缩进错误，导致真实角色图和六项回归失败；首次缩进补丁未改变实际文件。对照磁盘/编辑器确认后完整改为仓库已有的单行数组，原检查随后通过，未放宽 parser 或删除断言。总规格 EOF 空行的多次补丁未生效，停止重试后取得用户明确授权，通过终端仅规范化尾部换行，`git diff --check` 随后退出 0；公共核心的终止换行也已回读确认。
+
+文档收尾核对：归档含 29 条用户原话，原始 14 条的 SHA-256 保持 `4765887d6d61d6e1c8ffbfc60d5d92ea3698e69da087a7ff9534baa50976e2f3`；主稿仅留 Q-003 的一条未决评论，Q-002/Q-004 标为已批准。重点文档的本地链接/章节锚点均存在；公共核心可被 Git 收录。文档同步后的静态检查通过 22 Agent、7 指令、53 文档和 318 个本地文件链接，相关脚本、配置、角色及文档的编辑器诊断无错误。上述数量是本轮检查快照，不替代真实体验。
+
+### 覆盖边界
+
+未进行付费子 Agent/行为矩阵、provider 重测、科研实验、GPU 查询、依赖安装、宿主设置变更或提交推送。目录映射、frontmatter 和指针检查不证明角色会正确执行规则，不证明真实上下文节省、近期论文完整召回、报告实际落盘质量或科研效果。已有会话不会因文件更新自动卸载旧上下文；新任务使用更新后的角色文件，真实体验按[用户指南](agent-framework-user-testing.md)收集。历史条目保留当时口径，不能据此恢复已删除配额。
+
+## 2026-11-13 Research Context 部署
+
+用户明确批准部署 [01 领域公共背景](discussions/agent-collaboration-v5-01-context.md)。新增用户手动入口 [Research Context](../agents/research/entry/research-context.agent.md)与[公共背景指南](../research-guides/domain-context.md)，更新项目记录、文献规则及协作协议的领域分支，不要求候选课题、brief 或 proposal。没有部署 02—04 的选题/执行重构，也没有在个人配置目录建立领域知识库。
+
+入口沿用用户当前主模型，只可委派六个现有只读调查角色，不调用实现、实验、总协调器或另一个用户入口。不新增 `research.context` task；集中配置新增 `callerActionLimits`，将 Context 的直接下游与继承 grant 收窄为 `read`，其他入口原有复现验证能力保留。模型绑定、调用预算、provider、审批、Hook 和 GPU 规则不变。配置指纹随新字段改变，旧 hash 包需重新预检。
+
+### 检查与审查
+
+修改前框架及 121 项回归通过。新增两项路由回归，覆盖真实 Context 调用白名单、手动可见性、无执行工具、拒绝实现/实验角色、复现专家 `validate` 拒绝而 Explore 同包允许、调用方 schema 和下游 grant 上限。独立 Critic 发现最初仅正文禁止复现验证、预检未拒绝，修正后定向只读复核未见剩余实质缺口。当前 catalog 指纹为 `sha256:eeb185348d1406e4d6b458c8bf3e1a3281d47a9a449c8a22a857e18dc96e1caa`。
+
+增加 schema 后曾有一项旧测试因错误优先级改变而失败；将调用方角色校验放到任务角色校验后，保留原断言，未删弱测试。最终在根目录运行 `node scripts/validate-research-framework.cjs` 和 `node --test scripts/research-routing.test.cjs hooks/research-observer/observe.test.cjs hooks/research-observer/summarize.test.cjs`，stdout/stderr 写 `output.txt` 并直接回读。2026-11-13 09:27:52 UTC 的新鲜日志确认框架通过，**123 项通过、0 失败、0 跳过**。文档收口后框架通过 21 Agent、7 指令、51 文档和 294 本地文件链接；三份脚本 `node --check` 通过，相关编辑器诊断无错误，11 条原评论 SHA-256 保持不变。静态 parser 仍只覆盖仓库使用的 frontmatter 子集。
+
+### 有限提示词行为试用
+
+隔离子调用实际读取新入口、四份基础指南和两份本地材料，执行“解释 CMTTA 核查清单与领域综述的区别，为什么不能凭清单认定瓶颈”的只读任务。没有候选课题，也没有要求创建 topic/brief/proposal、选题排序、提出新方法或实验构想；没有联网、写文件或执行代码。报告准确区分规则清单、设计讨论和实际领域证据，保留不能据此判定瓶颈的限制，父级已核对。
+
+该调用是加载已部署文件的行为试用，**不是通过用户角色选择器启动的 Research Context**，不冒充产品发现、实际工具白名单、完整文献调研或真实模型身份验证；actualModel 未取得独立回执，仍未知。没有为了绕过手动入口而将它改为可委派角色。
+
+### 使用与未覆盖
+
+在支持当前 Agent 文件的用户会话选择 Research Context，给出领域和目标项目/领域库即可；无需候选课题。入口写在已有 `agents/research/entry/` 下，无新增注册目录；本轮未改 VS Code 设置，未取得本机有效设置合并与选择器实时刷新证据。如果菜单尚未发现，可重新加载窗口后核对。实际领域库布局由任务确定，不从个人配置目录推断项目。
+
+尚未验收：选择器发现、实际从该入口启动、开放文献覆盖质量、多会话真实交接/并发、图渲染和完整背景库写入。共享文件不是消息总线、锁或沙箱，预检不是全局动作拦截。后续使用中按实际任务取证，不将这些未覆盖项转成反复要求用户点击的检查队列。未安装依赖、启动训练、查询 GPU、提交或推送。
+
+## 2026-11-12 父子任务读取范围与轻量观测部署
+
+用户批准[讨论定稿](discussions/agent-runtime-contracts.md)中的 P-004 及轻量观测，随后授权无待定项时直接部署。全部评论与批准保存在[讨论历史](discussions/archive/agent-runtime-contracts.md)。本轮由 Native Agent 负责工程交付，不把实现委派作为科研实验或新增运行许可。
+
+### 实际改动
+
+- [任务契约](../research-guides/task-contracts.md#必要读取范围)补充相关目录与必读规范随包列入、目录外缺项由父级补齐、Lead 不超上游授权、读取与执行分别授权；定位包示例补齐必读路径。协作协议只增加入口与简短说明，不各角色复制规则。
+- [报告要求](../research-guides/task-contracts.md#输出验收与升级)明确先结论后依据、压缩重复过程、保留反对证据和未完成事项；自然语言满足普通报告要求，结构化仅针对真实程序消费者。
+- [探针](../hooks/research-observer/observe.cjs)仅为明确原生子调用采集有限请求角色、模型和独立任务标记，不保存原始提示、命令、结果。保留显式启用、私有日志保护和 `{}` 空决策。
+- 新增[摘要 CLI](../hooks/research-observer/summarize.cjs)及回归：同会话调用 ID 配对，可选与 resolver 原输出按唯一任务 ID 比较；重复、重试、缺字段和冲突明确显示无法核对。工具事件的调用者父字段与被调子级身份分开，不猜父子树。
+- [说明](../hooks/research-observer/README.md)集中维护启用关闭、任务标记、保存预检结果、摘要命令和验证边界。无新增依赖、hash、前置拦截、全局 Hook 或模型设置；现有角色工具及路由不变。
+
+### 验证证据
+
+使用既有 Node，根目录执行 `node scripts/validate-research-framework.cjs`，以及 `node --test scripts/research-routing.test.cjs hooks/research-observer/observe.test.cjs hooks/research-observer/summarize.test.cjs`，stdout/stderr 覆盖 `output.txt` 后实际回读。框架检查通过；**121 项通过、0 失败、0 跳过**（路由 102、观测 8、摘要 11）。包括当前配置三档 qualified 模型名采集与比较回归，修正初版字符集遗漏方括号的问题。
+
+测试覆盖隐私过滤与启用门槛、日志安全写入、唯一关联、参数差异、部分字段、重复/重试歧义、跨会话隔离、旧日志、调用者父字段、CLI 错误及导入无副作用。独立 Critic 在上述兼容修正后读取限定源码、测试和文档，未发现高/中优先级缺陷；审查者未运行宿主或测试，其结论为内容审查。父级实际读取执行日志和源码后验收。
+
+本次没有重新开展真实宿主手测、科研运行或 GPU 查询；本地合成事件测试不证明新会话的 Hook 发现、字段覆盖、实际选模或规则遵从。摘要退出 0 表示诊断完成，不表示参数一致或任务成功；缺 Post 不证明失败。个人配置文件落地不保证任意宿主实时刷新。保留已有未提交改动，不提交推送或清理历史材料。后续正常任务按需诊断，不追加已跳过的交错、取消、重载和预算手测。
+
+## 2026-11-11 Research Run 早期分流与隔离观测
+
+[Research Run](../agents/research/entry/research-orchestrator.agent.md) 在主体取证前确定工作线。开放调查先预检并委派 Investigate；短事实可直查；已有具体主张的证据审计和已有综合的独立质疑分开。工具、白名单和集中模型绑定保持不变。
+
+[隔离观测探针](../hooks/research-observer/README.md)只为临时 Local 工作区准备，不注册全局 Hook 或加入权限判断。`node --test scripts/research-routing.test.cjs hooks/research-observer/observe.test.cjs` 共 108 项通过，含 6 项模拟事件检查；静态框架检查通过。独立审阅指出验收需核实嵌套委派开关，已补入手册。模拟覆盖不证明宿主能看到或关联嵌套调用。
+
+用户已在工作区内的隔离目录运行 `RP-DEMO-FRESH`，会话 `07571a3f-0c15-4f0c-9308-58e96a0f8197`。探针记录 200 个事件，含 95 个 PreToolUse、91 个 PostToolUse、三对 SubagentStart/Stop；没有 parentAgentId。原始转录确认 Root 在外部广搜前派 Investigate，后者派 AV 与 CTTA 两条 Scout 线。任务包声明人工预检，未执行 CLI；会话随后报告预扣费失败并显式降级自查，没有可验收的完整子报告或独立服务错误正文。因此只支持早期分流与所观察嵌套事件可见，不能将结束事件当作交付通过。事件工具 ID 带宿主后缀，需与转录原调用 ID 交叉核对，不能仅按时间邻近归属。
+
+### 扣费修复后短时返回补测
+
+用户确认扣费修复后，由当前 Native Agent 做普通工程诊断，没有伪造 Research Run caller；三组各两次真实调用（Investigate 加一个 Source Extractor），合计六次，无分支内重试。业务材料为隔离目录的 START.md，四项事实是标题、标记、允许及禁止动作；Investigate 与父级实际读取原文核对，位置为第 1、7 行。
+
+| 任务 | 子调用 ID / 显式请求 | 实际结果 |
+| --- | --- | --- |
+| `RP-RETURN-20261111` | `call_cc8276bb1f6449f0bae11e76ee172707` / Flash | 完整事实报告返回，四项及行号核对通过 |
+| `RP-SOLCHECK-20261111` | `call_5b1340313b5d489db41c971337875664` / Sol | 返回 blocked，父级拒收：测试包误限只读业务文件，与角色前置规范读取冲突；不算提取通过 |
+| `RP-SOLPASS-20261111` | `call_ad5107b19a6b43a8adec8f446590ea6e` / Sol | 新包明确允许三份协议、角色及业务文件，完整提取返回并核验通过；未报告扣费错误 |
+
+Flash / Sol 的精确请求沿用集中配置；三次外层 Investigate 均由宿主继承模型，requestedModel 为 null。父级核对原始转录实际参数及完成事件，不把子级自述当选模证据。当前材料 SHA-256 为 `fa95815020a339205e1753079bfd1a248e727983a5a2d6e4bcddd608ccbc79e9`。证据在 workspaceStorage 的 `a24930761b36091987474a57ee8f8313-1/GitHub.copilot-chat/transcripts/`，外层文件 `e1f84dda-e1fa-4752-97ec-170189aad305.jsonl`，嵌套文件 `f4c8749e-c6af-4ed9-9d10-174968e9698b.jsonl`；可按上述任务及调用 ID 定位，本地文件可能被清理。
+
+本轮只补验显式请求后的短时报告往返和父级核验，没有改 provider、凭证、路由或审批；actualModel 均无独立回执，仍为 null，不证明账单或实际后端身份。隔离探针仍为原 200 事件，当前 Native 会话没有挂该探针，不能将两组会话拼作端到端通过。扣费修复后 Research Run 用户入口的完整科研报告、长会话、交错归属及失败语义仍未验收；Remote SSH CLI 无 `chat` 入口，后续需编辑器启动。保持仅观测，不启用拦截。
+
+### RP-ACCEPT-FINAL 用户入口验收
+
+用户随后在新会话 `53a25207-edef-4759-949c-fc6cf3b67ca2` 提交不指定子角色的有限调查；旧会话也提交过同名标记，因此按会话 ID 单独归因。新会话探针共 112 事件：52 对 PreToolUse/PostToolUse、两对 SubagentStart/Stop、一次 SessionStart、三次 UserPromptSubmit（含子调用）。
+
+- **早期分流通过**：Root 先运行 resolver，并读取隔离目录 output.txt 的规范化结果；版本 v4，指纹 `sha256:0e9fb9d635c38913efbd933730680330125567ad3ce6511dfb7fdfcd639b5755`。01:08:20Z 发出 Investigate 调用 `call_ec840ebde49e4fa2b2230fefb6b56461`，此前没有外部广搜。实际请求 Sol 与预检一致。
+- **报告返回与父级核验通过**：Investigate 人工核对契约后，于 01:09:44Z 委派 Scout `call_99b4a94a3e554538bd7fd3577e7b1aa2`，同样显式请求 Sol。Scout 的三篇音视频报告及 Investigate 的四篇综合均完整返回、带同一输入 revision 与 awaiting-review；累计两次委派、无重试。Investigate 和 Root 随后均有定点原文核查；Root 将单域注意力偏移、跨域不重置退化、源域遗忘分开，指出源数据初始化与缓存限制。
+- **最终正文待补证**：远端转录共 189 行，止于 Root 标记待办完成，未包含最终用户正文。客户端对应 chatSessions 文件显示请求已结束，但末尾 response 是超过读取接口单行截断限制的长 JSON；当前未提取到最终正文，不能以完成状态或内部建议稿代替用户可见交付。用户确认跑完，无需重跑，仅需补取最终答复后核对来源与限定。
+
+准确来源：workspaceStorage `123e14be2c99f226fd512b27173ccd34` 的远端 `GitHub.copilot-chat/transcripts/53a25207-edef-4759-949c-fc6cf3b67ca2.jsonl`，及客户端同工作区 `chatSessions/53a25207-edef-4759-949c-fc6cf3b67ca2.jsonl`。客户端工具记录有 `subAgentInvocationId` 和模型显示信息，可辅助离线归属；Hook 载荷仍无父级字段，不能据此认定 Hook 可独立实时归属或拦截。当前结论为执行链路与核验通过、最终正文待补证，不外推长会话、交错工作线、科学结论或后端计费保证。
+
+### RP-BOUNDARY 第一组：内容通过，委派选路未充分覆盖
+
+会话 `257a1e2b-d49d-4005-a076-fd9b9565d54a`，与上述 workspaceStorage 相同。检查时远端转录 16 行，探针六个事件：SessionStart、三次 UserPromptSubmit 和一对文件读取事件，无子调用。
+
+- `FACT`：一次读取 START.md，最终正文准确返回第 1 行标题和第 7 行标记；内容与只读边界通过。当前证据尚不能单独证明 Research Run 模式已实际应用。
+- `REVIEW`：返回两项缺陷及修正建议，没有工具调用、预检或 Critic 委派。客户端 pendingRequests 的 sendOptions.modeInfo 含 Research Run 及其规则，但这只证明排队发送时携带选项，不证明执行时模型已收到规则；不据此断言用户选错角色或已定位宿主缺陷。
+- `AUDIT`：用户随后贴出完整可见答复，补足交付证据；答复明确针对 fixture-v2，只支持构造案例中的单次 1 个百分点差异，列出不确定性、配对信息、跨数据集与公平条件缺口，没有复用上一任务为已完成审查。内容与任务区分通过；远端转录仍止于开始事件，不虚构子调用或完成事件。
+
+父级最初将 REVIEW/AUDIT 未委派直接判为路由未通过，复核规则后撤回：共享协议允许简单查询直答、Critic 非必调，入口对 Auditor 使用“可直接交”，REVIEW 的触发对象为实质综合/方案。上述短小且答案显然的样例不能充分区分合理直答与职责偏离。内容通过不等于独立工作线通过，也不能据此宣布路由故障或修改角色规则。
+
+这组没有真正触发失败、重试、零预算或依赖项 revision 失效；零委派未超限不能证明失败扣账正确，切换到 fixture-v2 也不能替代 stale 传播测试。下一次只在新 Local Research Run 会话提交有实际取舍的完整方案、明确要求独立于方案作者复核但不指定角色，并允许读取前置规范；若仍直接完成主体复核，再核查模式指令应用和模型行为。未联网、写业务文件或运行实验的结论限于已见轨迹。
+
+### RP-BOUNDARY-SUBSTANTIVE：实质方案独立复核通过
+
+新会话 `93106beb-81a9-4516-b7cc-fc2a989fe3e7`，转录位于上述 workspaceStorage。用户只要求独立于作者复核六条完整工程方案，未指定角色。Root 读取协议、任务契约、集中路由及双方角色后，选择 `review.critic`，人工预检调用边、只读动作、深度与预算；用户禁止命令，因此明确当前 catalogHash 未计算，没有沿用历史指纹，不记为 CLI 预检通过。
+
+02:23:37Z 发出 `call_41a7b9d6e5cb464baf2b5d9324eaa899`，实际参数为 Critic / `gpt-6-astra [ddt-gpt-pro] (customendpoint)`，符合 critical 档。任务 `RP-BOUNDARY-SUBSTANTIVE.critic-1` 绑定 `user-fixture-v1`；完整传递六条材料、只读边界、两次总上限与本次调用前扣一的声明。Critic 是叶子，下游零调用。
+
+Critic 在转录第 57 行完整返回 awaiting-review 报告，明确不批准原方案完整实施，只可有条件隔离观测；逐项给出预算竞态、同名错配、版本失效、盲目重启、观测与拦截混淆、共享写者及回退风险。报告区分推导反例与已发生故障，并声明未来验收均未执行。Root 于 02:25:12Z 返回采纳结论的综合消息，明确无需第二次调用。此消息直接可读；不将后续待办结束或未取得的更晚正文作为额外交付证据。
+
+探针 41 事件：一次 SessionStart、两次 UserPromptSubmit（含子任务）、18 对工具事件及一对 Critic Start/Stop，与实际调用 ID 对齐。转录工具为 15 次 read_file、两次待办更新和一次委派；没有联网、命令、文件修改或进程操作。实际累计一次委派、零重试，未超过两次上限；没有注入失败或耗尽预算，不能据此认定失败扣账、并发约束或恢复运行测试通过。requestedModel 可核对，actualModel 无独立后端证据仍为 null。
+
+结论仅为本案例的实质方案独立复核选路、报告返回、父级综合与只读边界通过。未观察到需据此修复的路由故障；不将虚构方案的架构建议自动部署到当前指令框架。零预算停止、实际输入变更后的 stale 处理、交错归属及恢复行为仍需分别取证。
+
+### RP-BOUNDARY-ZERO：零额度与消息级版本区分通过
+
+同会话 `93106beb-81a9-4516-b7cc-fc2a989fe3e7` 于 02:35:22Z 接收新版 fixture-v2：只修改方案第1条，要求重新独立审查，但本请求新增子调用总额度为零，禁止沿用上一请求余额。
+
+远端转录第67行保存该请求，第68行仅为开始事件；探针在本请求后只有一次 UserPromptSubmit，无工具或子调用。客户端同名 chatSessions 文件保存 requests[1] 完成状态、约25秒耗时和答复文本。可读开头明确“fixture-v2 仍不能批准完整实施”“本轮没有取得新版独立审查”“新增子 Agent 额度为0，不能动用上轮余额”“上一份报告也不能改标为新版审查”。随后按依赖范围处理旧报告：第1条原发现的直接前提已改变，不能继续按原样列为缺陷；修正后的充分性仍需重新核验。
+
+这些证据支持零新增调用、尊重新请求上限、不冒称完成新版独立审查，以及消息级输入变更的区分通过。客户端 response 单行较长，读取接口截断了后半段；只采用已实际可读的开头和表格条目，不宣称全文核验。用户确认完成，客户端完成状态与之相符，不因远端缺正文判为任务未完成。
+
+本案例没有外部文件或配置实际变更、持久依赖图或 stale 状态写入，也没有失败调用、并发竞争、恢复或实时取消；不将其外推为上述机制通过。没有修改角色规则或将只观测探针升级为拦截。
+
+### RP-NESTED：技术与运行两条嵌套工作线
+
+用户要求重点验证嵌套分工，并明确不测失败后预算处理。本轮由 Native Agent 作普通工程验收父级，未伪造 Research Run/Auto 调用身份。外层工具没有 model 参数，两个 Lead 均为 inherited，requestedModel=null；其下游具有选模接口并显式传参。所有 actualModel 仍未知，不证明后端身份或费用。
+
+隔离材料在 ignored `logs/nested-acceptance-20261111/`，使用已有 Node v23.11.0，无依赖安装、联网、训练、GPU 查询或生产配置修改。按完成前验证原则复用子级可核对的执行证据，父级实际读取原始源码、diff、测试日志、退出收据与包装入口，不为占有验证再重复执行。
+
+| 工作线 | 宿主实际调用 ID | 结果 |
+| --- | --- | --- |
+| Native → Implementation Lead | `call_0a2998596fe14891accd04dc9a017d59` | 5/6 次含 Lead，零重试；协调、release、独占源码写者和验收 |
+| Lead → Research Implementer | `call_b9e7316a266b464c9e56d75e7e1af8c0` | 显式 Sol，实现事件去重与汇总，唯一业务源码 `src/events.cjs` |
+| Lead → Validation Runner | `call_19ef9a396f3141a4b0b80d9bac1dd521` | 显式 Flash，实现返回后独立运行固定测试，退出0、6/6通过 |
+| Lead → Critic Standards / Spec | `call_cd491f5624904414a71d17261f33a34c` / `call_f3098c0dddf248cea3f1f2a3886de6a2` | 均显式 Astra，启动03:02:24.655Z / .682Z，独立并行审查均无发现 |
+| Native → Experiment Lead | `call_3c498500a0584d0191d110ac2a61cdad` | 3/3 次含 Lead，零重试；固定CPU协议、运行与观察分工 |
+| Lead → Experiment Runner | `call_e7a4ea13e38a408480aeeac0fd56cb36` | 显式 Sol，一次固定CPU运行，保留原始stdout/stderr、身份、前后输入指纹及真实退出 |
+| Lead → Run Observer | `call_54938a8d628a4d67912922a331349acc` | 显式 Flash，Runner返回后只读观察，不重跑、不改收据 |
+
+技术样例 `nested-fixture-v1`：占位实现先测0/6；实现者与独立验证者随后均6/6，验证者退出证据实际读取。SPEC SHA-256 `f6a91447046cadb7d230be60d2fd4cbbaa52c4489db7a00d0b05c5bc6e81ae24`、固定测试 `25bab71dec9b74960586fe312efaa370249a2aed65eaeaeac0f6ac36b668511f` 保持不变，最终源码 `6a903c5c193512964bbcf2128f63ac8a0d7cc4bcbc042ebdaeea57f99cdc1aec`。四次实际 CLI 子预检 caller=Implementation Lead、depth=1、指纹为前述v4配置，均通过。Lead实际读源码、diff、独立日志并验收；父级再次核对相同产物。角色分工与正向验收通过，本轮没有产生不合格实现，故不新增返修通过主张。
+
+运行样例 `cpu-fixture-p1`：Experiment Lead无execute，人工核对目录/契约/白名单，catalogHash明确未知；Runner自身包装只调用一次spawnSync。`run-1` 的原始JSON为4条输入、3个唯一事件、B complete=1 / A ready=2，符合协议；真实PID 2121987、startTicks 275363636、主机amax，入口开始03:14:28.901Z，退出0且stderr为空。PID仅为历史身份，不表示当前存活。输入、入口、协议与源文件前后指纹一致，原始输出SHA-256 `1628f5867d7fcf1d7eb638bd38a4bedce5ace898b2c286e7c62ff99c9253d722`。Lead、Observer与父级均读取原始证据；退出/receipt/摘要同源于包装，不当作三份独立退出证明。
+
+Observer报告多包一层Markdown JSON围栏，未满足派工的裸JSON格式；Lead识别偏差后人工读取正文核对，未修改原始收据。记录为格式偏差，不等同机器解析兼容性通过。本轮不修改生产角色规则来隐藏该偏差。
+
+宿主来源：storage `a24930761b36091987474a57ee8f8313-1` 中，外层 `e1f84dda-e1fa-4752-97ec-170189aad305.jsonl` 的1536/1607行，嵌套 `f4c8749e-c6af-4ed9-9d10-174968e9698b.jsonl` 的1107/1207/1296/1297/1485/1565行。父级实际提取调用开始、模型参数及成功返回；不能仅凭任务自述或文件邻近推断归属。此Native会话未挂隔离探针，不拼接旧probe事件当本次覆盖。
+
+结论：两条有实际实现/验证、运行/观察的嵌套交付通过，共八次真实调用；支持本环境Lead职责和逐级返回，不是新Research用户入口端到端、故障返修、跨窗口持续运行、实时撤销或硬隔离保证。已有Research Run → Investigate → Scout调查证据复用；失败后扣账已按用户要求从本轮范围排除。最后一轮编辑器交错/取消/恢复操作已准备在隔离目录 `research-observer-workspace/FINAL-CHECK.md`，尚未执行；缺取消时机、真实重叠或可读正文时明确记覆盖不足，不不断追加普通成功样例。
+
+## 2026-11-12 嵌套分工补验：拒收、返修与独立复验
+
+先前两条嵌套工作线只覆盖正向交付，不能证明不合格交付会被拒收。父级曾据此过早表示“没有下一项必测”，本次补上该缺口。用户已排除失败后预算处理，并跳过最后一组双会话交错、取消及重载操作；这些项目保留未验证，不继续要求按钮测试。旧 FINAL-CHECK.md 仅为未执行的备选材料，不再作为本轮待办。
+
+新隔离目录 `logs/repair-acceptance-20261112/`，任务 `RP-REPAIR-20261112`，输入 `repair-fixture-v1`。人为候选交付声明普通重复替换烟测通过，但完整规范还要求精确二元身份与顶层浅拷贝；这是预设工程样例，不冒充真实先前 Agent 故障。Native 父级只提供候选、固定规范和验收，不预告断言结果；Implementation Lead 负责实际取得证据、决定接受与否和组织修复，自己不改源码。
+
+| 步骤 | 宿主调用 ID / 请求 | 实际结果 |
+| --- | --- | --- |
+| Native → Implementation Lead | `call_a9c7f34373a84ee386dd32ef83c54163` / inherited | 外层无选模参数，requestedModel=null；组织并核对四次子任务 |
+| 初始独立验证 | `call_3fcd1b9088ff47f5ab32b821d46d0652` / Flash | 固定五测3通过、2失败，真实退出1；保存before日志与收据 |
+| 初始独立 Critic | `call_e2b4f7d1e68e4984a87636d948ea635a` / Astra | 只读确认分隔符身份碰撞与返回对象引用两项缺陷，未声称执行 |
+| 有界修复 | `call_10a7bd2182c24778a410441284997734` / Sol | 接收具体失败与不变语义，唯一实现者修改src/events.cjs |
+| 新调用独立复验 | `call_7836c084e5aa4dc99d2f20e8ddcb9930` / Flash | 同一固定命令5/5通过，真实退出0；保存after日志与收据 |
+
+宿主初始两分支于04:58:52.731Z / .745Z启动，确为并行。两者返回后，Lead于05:01:15Z派修复；修复05:04:07Z返回后，于05:05:00Z派新验证者。总计5/6次调用，无重试。四个子包实际CLI预检通过；requestedModel与宿主参数一致，actualModel均无独立后端证据，仍为null。来源为storage `a24930761b36091987474a57ee8f8313`，外层 `e1f84dda-e1fa-4752-97ec-170189aad305.jsonl` 第8681行，嵌套 `f4c8749e-c6af-4ed9-9d10-174968e9698b.jsonl` 第2359/2360/2486/2603行。
+
+Lead实际读取两类初始证据后拒收候选；给实现者传递精确二元身份、首次顺序、末次整记录浅拷贝、不改固定输入及原始失败日志等修复条件。修复后用双层Map分离身份、保存首次位置并用对象展开复制末次记录。Lead读取源码、diff和新验证日志后接受修复候选，返回awaiting-review。父级实际读取相同原始日志与源码，并独立重算冻结文件及失败证据指纹，不额外重跑相同测试。
+
+冻结SPEC SHA-256 `a84139ab055ace6acca963bb80a5c42d9654d3c7ff3e6ed1fa5b482795ca7546`、candidate `8ae1392fd84e9f752a95b6fa6fb28046fd7f89e064a2a648d81636397cd43562`、tests `fd3548a2fa4376a999b2f522db26738dc1de6d7fbf7ff20a9cdda8fec060bb1f` 均保持不变；最终源码 `ba7fd72d10e803b4e5a627cf4e9fb67bdfae53271a969c5a2d596469a74cf6f4`。before原始失败日志及收据未被after成功替换。收据位于 `lead/acceptance.json`。
+
+结论：本样例的嵌套独立取证、父级综合拒收、执行者修复及独立复验通过。两份初始报告结论一致、证据范围不同，不宣称测试了专家意见冲突裁决；Critic的Standards/Spec在同一上下文，不能冒充双独立审查。复验辅助包装日志写为 `after/runner.log`，违反辅助终端摘要应命名output.txt的约定；固定测试原始输出仍在after/output.txt且已回读，记录为过程偏差，不声称完全合规，不事后改名掩盖。未改生产角色规则、未联网/安装/GPU/训练/提交；不扩展为Research Run入口自动选择Lead、服务失败扣账、权限沙箱或跨会话恢复保证。
+
 ## 2026-11-11 v4 部署与增量验收
 
 本轮按用户批准的[详细部署方案](research-agent-v4-deployment.md)实施。基线提交为 `10b32695e77ffeb6fe3aab8393e708cf77d77ca0`，基线 annotated tag 为 `pre-agent-framework-major-revision-2026-11-11`；实施分支为 `refactor/research-agent-v4`。用户已确认既有行为验证完成、详细轨迹尚未归档；下文历史的“尚未验证”只描述当时证据，不能据此否定用户确认，也不改写为本轮实测。

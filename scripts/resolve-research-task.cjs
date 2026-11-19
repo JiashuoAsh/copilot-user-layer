@@ -10,7 +10,7 @@ const TIERS = ['economy', 'standard', 'critical'];
 const ACTIONS = ['read', 'edit', 'validate', 'launch', 'terminate', 'environment-change', 'external-write'];
 const WRITE_ACTIONS = ['edit', 'launch', 'terminate', 'environment-change', 'external-write'];
 const RELEASE_ACTIONS = ['edit', 'launch', 'terminate', 'environment-change'];
-const COMMON_EVIDENCE = ['taskId', 'inputRevision', 'status', 'evidence', 'gaps', 'callUsage', 'requestedModel', 'actualModel'];
+const COMMON_EVIDENCE = ['taskId', 'inputRevision', 'status', 'evidence', 'gaps', 'requestedModel', 'actualModel'];
 
 function requireThat(condition, message) {
   if (!condition) throw new Error(message);
@@ -47,22 +47,30 @@ function canDelegate(header) {
     Array.isArray(header.tools) && header.tools.includes('agent');
 }
 
-function reachableActions(role, catalog, roles, edges) {
-  const header = roles.get(role);
-  if (edges <= 0 || !canDelegate(header)) return [];
-  return header.agents.flatMap(child => {
-    if (roles.get(child)?.['disable-model-invocation'] !== false) return [];
-    return Object.values(catalog.taskTypes).filter(spec => spec.role === child).flatMap(spec => [
-      ...spec.allowedActions,
-      ...reachableActions(child, catalog, roles, edges - 1).filter(action => spec.allowedDelegatedActions?.includes(action)),
-    ]);
-  });
+function reachableActions(role, catalog, roles) {
+  const actions = new Set();
+  const visited = new Set();
+  const visit = current => {
+    if (visited.has(current)) return;
+    visited.add(current);
+    const header = roles.get(current);
+    if (!canDelegate(header)) return;
+    for (const child of header.agents) {
+      if (roles.get(child)?.['disable-model-invocation'] !== false) continue;
+      for (const spec of Object.values(catalog.taskTypes).filter(candidate => candidate.role === child)) {
+        spec.allowedActions.forEach(action => actions.add(action));
+        if (spec.allowedDelegatedActions?.length) visit(child);
+      }
+    }
+  };
+  visit(role);
+  return [...actions];
 }
 
 function validateCatalog(catalog, roles) {
   record(catalog, 'catalog');
-  keys(catalog, ['version', 'harness', 'tiers', 'limits', 'taskTypes'], 'catalog');
-  requireThat(catalog.version === 4, 'catalog.version must be 4');
+  keys(catalog, ['version', 'harness', 'tiers', 'taskTypes'], 'catalog');
+  requireThat(catalog.version === 5, 'catalog.version must be 5');
   requireThat(catalog.harness === 'local', 'catalog.harness must be local');
   record(catalog.tiers, 'catalog.tiers');
   keys(catalog.tiers, TIERS, 'catalog.tiers');
@@ -71,12 +79,6 @@ function validateCatalog(catalog, roles) {
     keys(catalog.tiers[tier], ['model'], `catalog.tiers.${tier}`);
     text(catalog.tiers[tier].model, `catalog.tiers.${tier}.model`);
   }
-  record(catalog.limits, 'catalog.limits');
-  keys(catalog.limits, ['callsPerRound', 'maxDelegationEdges'], 'catalog.limits');
-  requireThat(Number.isSafeInteger(catalog.limits.callsPerRound) && catalog.limits.callsPerRound > 0,
-    'catalog.limits.callsPerRound must be a positive integer');
-  requireThat(Number.isSafeInteger(catalog.limits.maxDelegationEdges) && catalog.limits.maxDelegationEdges > 0 &&
-    catalog.limits.maxDelegationEdges <= 3, 'catalog.limits.maxDelegationEdges must be between 1 and 3');
   record(catalog.taskTypes, 'catalog.taskTypes');
   requireThat(Object.keys(catalog.taskTypes).length > 0, 'catalog.taskTypes must not be empty');
   if (roles !== undefined) requireThat(roles instanceof Map, 'roles must be a Map of frontmatter headers');
@@ -152,7 +154,7 @@ function resolveTask(task, { catalog, roles } = {}) {
   requireThat(roles instanceof Map, 'roles must be a Map of frontmatter headers');
   record(task, 'task');
   keys(task, ['taskId', 'taskType', 'caller', 'role', 'tier', 'overrideReason', 'harness', 'catalogVersion', 'catalogHash',
-    'depth', 'remainingCalls', 'project', 'inputs', 'authority', 'delegationAuthority', 'scope', 'acceptance', 'release'], 'task');
+    'project', 'inputs', 'authority', 'delegationAuthority', 'scope', 'acceptance', 'release'], 'task');
   for (const key of ['taskId', 'taskType', 'caller', 'acceptance']) text(task[key], `task.${key}`);
   requireThat(Object.hasOwn(catalog.taskTypes, task.taskType), `Unknown taskType: ${task.taskType}`);
   const spec = catalog.taskTypes[task.taskType];
@@ -180,11 +182,6 @@ function resolveTask(task, { catalog, roles } = {}) {
   requireThat(caller.agents.length > 0 && caller.tools.includes('agent'), `Leaf or non-delegating caller: ${task.caller}`);
   requireThat(!caller.agents.includes('*') && caller.agents.includes(role), `Caller ${task.caller} does not allow role ${role}`);
   requireThat(target['disable-model-invocation'] === false, `Role is not callable: ${role}`);
-  requireThat(Number.isSafeInteger(task.depth) && task.depth >= 0, 'task.depth must be a nonnegative integer (caller edges)');
-  const delegatedDepth = task.depth + 1;
-  requireThat(delegatedDepth <= catalog.limits.maxDelegationEdges, 'Delegation exceeds maxDelegationEdges');
-  requireThat(Number.isSafeInteger(task.remainingCalls) && task.remainingCalls > 0 && task.remainingCalls <= catalog.limits.callsPerRound,
-    'task.remainingCalls must be a positive integer within callsPerRound');
   const tier = Object.hasOwn(task, 'tier') ? task.tier : spec.defaultTier;
   text(tier, 'task.tier');
   requireThat(spec.allowedTiers.includes(tier), `Tier ${tier} is not allowed for ${task.taskType}; default ${spec.defaultTier} cannot be downgraded`);
@@ -213,10 +210,10 @@ function resolveTask(task, { catalog, roles } = {}) {
     strings(grant.actions, 'task.delegationAuthority.actions', false);
     if (grant.actions.length) {
       requireThat(canDelegate(target), 'task.delegationAuthority requires agents and agent tool; leaves cannot inherit grants');
-      const reachable = reachableActions(role, catalog, roles, catalog.limits.maxDelegationEdges - delegatedDepth);
+      const reachable = reachableActions(role, catalog, roles);
       for (const action of grant.actions) {
         requireThat(spec.allowedDelegatedActions?.includes(action), `Delegated action ${action} is not allowed for ${task.taskType} delegationAuthority`);
-        requireThat(reachable.includes(action), `Delegated action ${action} is not reachable within callable descendants and depth`);
+        requireThat(reachable.includes(action), `Delegated action ${action} is not reachable within callable descendants`);
       }
     }
     delegatedActions = grant.actions;
@@ -257,7 +254,6 @@ function resolveTask(task, { catalog, roles } = {}) {
     role,
     requestedTier: tier,
     requestedModel: catalog.tiers[tier].model,
-    delegatedDepth,
     requiredEvidence: [...spec.requiredEvidence],
     actualModel: null,
   };

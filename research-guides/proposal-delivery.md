@@ -59,7 +59,7 @@ proposal 开头先简述当前研究焦点，再展开下文论证；已有等�
 
 ## 角色与接收
 
-Research Explore 交互形成构想；Research Investigate 负责方法设计的科学综合，按需取得文献、证据审计、区分性验证与复现要求。Research Run / Research Auto 或构想阶段的当前记录维护者集成唯一共享正文。Implementation Lead 接收方法到代码，Experiment Lead 接收证据到协议；专项角色只提供受委派部分，不强套完整方案。
+Research Explore 交互形成构想，可派 Method Designer 提候选、Experiment Designer 设计区分证据。Research Investigate 审阅现有方法和证据，不替项目采用或改写方案。Research Run / Research Auto 或构想阶段的当前记录维护者集成唯一共享正文。Implementation Lead 协调获准的代码交付，Experiment Lead 只协调已放行的批次；专项角色只交自己的产物，不强套完整方案。
 
 Research Auto 启动明确课题的自主推进后，方案、方法和候选假设的采用与修订继承[科研协作协议](orchestration.md)的默认授权，不等待逐项用户批准；其他模式遵守其交互和执行范围。明确记录决策者、理由和证据状态。
 

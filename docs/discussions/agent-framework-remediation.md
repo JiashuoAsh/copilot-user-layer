@@ -1,16 +1,20 @@
 # Agent 框架问题与整改
 
-状态：**R14 问题驱动工作流已写入并提交；框架静态检查与路由回归通过，真实专题路由效果待后续任务观察。Q-003 整体审计/Critic/Debate 调度仍待确认**。历史 R13 五项方案保持有效。更新：2026-11-19。
+状态：**R14 问题驱动工作流已部署，框架静态检查与路由回归通过；真实专题路由效果待后续任务观察。** R13 确认的证据闭环、领域结构和纠错原则仍有效；Context 的具体分工以 [R14](#9-2026-11-19research-context-工作流重构)为准。更新：2026-11-19。
 
 目标：以独立子上下文承接主体调研与深读，让主 Agent 专注问题理解、工作组织、跨任务综合和整体判断。主 Agent 应主动使用子 Agent，而不是自己吸收全部检索与工具过程后才考虑找帮助；协作还应带来调查覆盖与独立判断的价值。
 
-本文是当前框架缺陷诊断与整改的主要讨论文档。[01 领域公共背景](agent-collaboration-v5-01-context.md)的内容设计已经收敛；不重新打开其中立性、领域与课题分离等决定。既有 [03 机制参考](agent-collaboration-v5-03-mechanisms.md)和 [04 执行方案](agent-collaboration-v5-04-execution.md)是候选材料，不是整套已采用整改。R5 接入 Paper Reader；R7 按本轮授权落实近期覆盖、按需加载，并清理此前已否定的配额与繁重派工手续，开放指定独立报告产物。未发起科研实验、provider 重测或付费行为试跑。
+本文是当前框架缺陷诊断与整改的主稿。[01 领域公共背景](agent-collaboration-v5-01-context.md)的内容设计已经收敛；[02 方向探索](agent-collaboration-v5-02-exploration.md)是独立待议方案。[03 机制参考](agent-collaboration-v5-03-mechanisms.md)和 [04 执行方案](agent-collaboration-v5-04-execution.md)均不是整套已采用整改。近年覆盖、按需加载和独立报告能力已接入，具体批准与部署记录见第 7–9 节。
 
-历史评论与本轮三条回复、推进请求均已[逐字归档](archive/agent-framework-remediation.md)。Q-002、Q-004 于 2026-11-15 确认；Q-003 未获明确批准，原评论保留在第 7 节。面向用户的入口见[体验测试指南](../agent-framework-user-testing.md)，不需要先读内部契约或运行测试脚本。
+## 待确认的选择
 
-近期背景更新测试出现两种不同轨迹：旧 CMTTA 附件范围内仅见主体调查后置 Critic；新 TESING CMTTA 完整转录确认一次前置 Literature Scout，之后由父级回查并建库，没有 Investigate 或 Paper Reader。新案例的调用、产物及具体深度缺口单独记在[Research Context 路由观察记录](research-context-routing-observations.md)。这些观察不改变 Q-003 状态，也不证明增加调用数本身就能提高质量。
+| 本稿条目 | 已有边界与待确认内容 |
+| --- | --- |
+| Q-003：审计、Critic 与 Debate 的调度 | 现行角色均保留。待确认是否统一精简各入口的触发和返回处理；不是 `04` 篇的核验与版本切换问题。详见[第 7 节](#7-接续与采用记录)。 |
+| Q-005b：独立专题报告的长期归属 | 指定独占报告已可作为证据产物，公共正文由 Context 集成。待确认如何长期保留报告、哪些重要专题应成为知识库的唯一主文档。详见[第 9 节](#9-2026-11-19research-context-工作流重构)。 |
+| Q-005c：专题深度的最低完成判据 | 当前按问题和证据验收，不设篇幅或论文数门槛。待确认判据是否足够，以及特定类型专题是否还需查明关键机制、失败条件或协议差异。详见[第 9 节](#9-2026-11-19research-context-工作流重构)。 |
 
-本轮落地重点：统一领域库结构、统一证据流程、Context 默认子 Agent 分工、自主补查与返修、错误依赖回溯。R7 的近期检索窗口、按需加载和轻量派工继续有效。配置写入与真实体验分别验收；有效规则与批准结果见第 8 节，评论原话见归档。
+R14 的运行效果是**待验证**，不是待批准：在后续真实任务中核对专题责任是否实际移交、是否按证据续查、公共正文是否保留论证。已有案例、适用边界和后续观察项见[路由观察记录](research-context-routing-observations.md)，使用入口见[体验测试指南](../agent-framework-user-testing.md)。已解决意见见[评论归档](archive/agent-framework-remediation.md)；Q-003 的开放评论仍留在原条目。
 
 ## 1. 已确认的设计方向
 
@@ -66,7 +70,7 @@ R6 整理时已读取 S1—S5。采用的是公开文章与示例提示词中的
 
 ### E-002：新旧入口存在职责差异，旧入口同样需要审查
 
-Git `0204e78` 的 `agents/research/research.agent.md` 已要求非简单且可拆任务至少委派一项、广泛文献发现归 Literature Scout、完成前检查专家使用。`9e25b3d` 中迁移后的 [Research Investigate](../../agents/research/entry/research.agent.md)仍保留这些条款，以及发现、综合、定向核查的分阶段流程。
+Git `0204e78` 的 `agents/research/research.agent.md` 已要求非简单且可拆任务至少委派一项、广泛文献发现归 Literature Scout、完成前检查专家使用。`9e25b3d` 中迁移后的 [Research Investigate](../../agents/research/entry/research-investigate.agent.md)仍保留这些条款，以及发现、综合、定向核查的分阶段流程。
 
 故障发生时的 Research Context 第 3 步要求自主检索与综合，第 5 步仅条件性委派；背景指南验收以内容为主。这是历史职责差异，其对零委派的因果贡献未做对照。R5 后的 [Research Context](../../agents/research/entry/research-context.agent.md)已在第 4 步要求主体检索前按知识缺口派 Scout、Paper Reader 或 Investigate；其实际执行仍待真实任务验证。
 
@@ -96,7 +100,7 @@ Context 部署时通过的 123 项回归主要检查路由、动作、配置和�
 
 **每个承担派工的 Agent 都需要符合自身职责的任务路由**：它接到什么任务、什么条件下直做或委派、交给谁、带什么上下文、怎样处理返回。共享 JSON 只适合集中维护公共映射等事实，不能代替这些判断，也无需在每份 Agent 文件复制整张 JSON。
 
-并非只有 Investigate 有路由文字：[Research Run](../../agents/research/entry/research-orchestrator.agent.md)、[Auto](../../agents/research/entry/autonomous-research-orchestrator.agent.md)、[Explore](../../agents/research/entry/research-explore.agent.md)也有各自说明。R5 接入 Paper Reader，R7 同步活动角色的加载入口和派工手续；是否真正合理调用并使用报告仍需实际任务证据。
+并非只有 Investigate 有路由文字：[Research Run](../../agents/research/entry/research-run.agent.md)、[Auto](../../agents/research/entry/research-auto.agent.md)、[Explore](../../agents/research/entry/research-explore.agent.md)也有各自说明。R5 接入 Paper Reader，R7 同步活动角色的加载入口和派工手续；是否真正合理调用并使用报告仍需实际任务证据。
 
 没有下游委派职责的专家，则需要清楚的接单范围、取证方法、交付与超出任务时的返回方式，不必为了“每个 Agent 都有路由”再给它增加一套向下派工机制。各类角色的推荐分工见第 5 节。
 
@@ -269,7 +273,7 @@ Q-004 已确认采用 S4 的按需检索和渐进加载：
 
 ## 6. 验证与推进顺序
 
-**R5 的本地检查是历史结果，不是本轮重新运行的验收。** 当时记录路由测试 8/8、框架静态校验通过；这些检查未发现 Moderator 的旧配额和部分职责引用，不能证明全面迁移。蓝图见 [v5 实施蓝图](agent-framework-v5-implementation.md)，它记录目标与实施安排，不替代文件现状或真实行为证据。
+**R5 的本地检查是历史结果，不是本轮重新运行的验收。** 当时记录路由测试 8/8、框架静态校验通过；这些检查未发现 Moderator 的旧配额和部分职责引用，不能证明全面迁移。历史目标与实施安排见 [v5 实施蓝图归档](archive/agent-framework-v5-implementation.md)，不替代文件现状或真实行为证据。
 
 R7 已落实 Q-002、Q-004 及上述已知遗留，不改变 Q-003 的确认状态。本轮本地验证与覆盖边界记入[验收记录](../research-orchestration-validation.md)。后续在真正需要的任务中自然使用，入口见[体验指南](../agent-framework-user-testing.md)；不需先点名全套专家或完成测试矩阵。出现问题先读已有成果和轨迹定位，不重测 provider，也不自动发起付费行为试跑。
 
@@ -338,6 +342,8 @@ Paper Reader 文件、入口白名单、`paper.read` 和专家职责引用已同
 后续就地更新本方案、未决选择与对应验证位置，已解决评论及时归档。文档优化完成不等于运行框架已经整改；所有实际部署与行为结果另据真实证据记录。
 
 ## 8. 已批准并部署：统一调查流程、默认分工与专题深读（R13）
+
+本节保留 R13 的批准范围与部署时点；Context 的具体分工和专题责任以 [R14](#9-2026-11-19research-context-工作流重构)为准。
 
 ### 统一领域知识库结构（Q-006，已批准并部署）
 
@@ -481,7 +487,7 @@ Investigate 综合时链接并吸收报告中的有效推理，不仅引用其�
 | 文件 | 提议改动 | 不改什么 |
 |---|---|---|
 | `agents/research/entry/research-context.agent.md` | 写入统一证据闭环和默认分工；以已核查依据满足相应步骤，接收报告时核查关键前提，纠错时回溯依赖 | 删除按简单/复杂降低核查标准的入口，不强制所有角色每次调用，不增设硬调用拓扑 |
-| `agents/research/entry/research.agent.md` | 明确接收已有阅读成果时先综合；仅在复杂子题确需新调查时组织 worker，避免重复 Scout/Reader 工作 | 不新增调用次数、层数、token 或花费限额；不让它编辑公共领域正文 |
+| `agents/research/entry/research-investigate.agent.md` | 明确接收已有阅读成果时先综合；仅在复杂子题确需新调查时组织 worker，避免重复 Scout/Reader 工作 | 不新增调用次数、层数、token 或花费限额；不让它编辑公共领域正文 |
 | `agents/research/specialists/paper-reader.agent.md` | 将跨论文问题型比较加入任务边界与报告要求，明示独占专题报告可供父级链接/集成 | 保留叶子边界；不扩成开放领域广搜或最终公共知识维护者 |
 | `research-guides/domain-context.md`、`research-guides/project-records.md` | 将 Q-006 的标准路径与职责设为统一约定，替换任意等价布局原位兼容、宽领域建库随意合写的条款；加入旧库迁移与内容深度验收 | 局部维护不重建全库；不固定专题数量，不将目录齐全当作内容充分 |
 | `research-guides/task-contracts.md` | 澄清 Investigate 可给下游专家分配独占报告产物，返回路径、版本/来源、结论、限制和状态；Context 负责公共正文集成 | 不把目录或路径声明误当 filesystem sandbox；不改变已有任务授权模型 |
@@ -498,9 +504,7 @@ Investigate 综合时链接并吸收报告中的有效推理，不仅引用其�
 
 真实任务验收关注实际结果，不要求唯一调用序列。至少检查：核心问题不止有题录/路线概述；重要比较有原文定位和条件；主张、推断、反例和未查缺口能区分；worker 详细报告确实被综合或被说明未采用。若用户要求有限首轮或检索受阻，正确标注阶段性成果也算符合流程，不将范围限制判成失败。
 
-### 待评论
-
-## 9. 2026-11-19：Research Context 工作流重构（R14）
+## 9. 2026-11-19：Research Context 工作流重构
 
 ### 诊断
 
@@ -515,29 +519,11 @@ R13 已部署的入口包含默认角色表和按返回缺口续派规则，但�
 
 ### 部署与验证
 
-运行定义见 [Research Context](../../agents/research/entry/research-context.agent.md)、[Research Investigate](../../agents/research/entry/research.agent.md) 和[领域指南](../../research-guides/domain-context.md)，部署验证见[验收记录](../research-orchestration-validation.md#2026-11-19-research-context-工作流重构)。框架静态检查、路由测试和 `git diff --check` 已通过；这些检查不证明实际入口会把符合条件的专题交给 Investigate。后续观察见[路由观察记录](research-context-routing-observations.md)；不为显示调用链而复跑或强制调用角色。
+运行定义见 [Research Context](../../agents/research/entry/research-context.agent.md)、[Research Investigate](../../agents/research/entry/research-investigate.agent.md) 和[领域指南](../../research-guides/domain-context.md)，部署验证见[验收记录](../research-orchestration-validation.md#2026-11-19-research-context-工作流重构)。框架静态检查、路由测试和 `git diff --check` 已通过；这些检查不证明实际入口会把符合条件的专题交给 Investigate。后续观察见[路由观察记录](research-context-routing-observations.md)；不为显示调用链而复跑或强制调用角色。
 
 #### Q-005a：默认子 Agent 调用流程（已批准并部署）
 
-- **当前方案：** Context 主持任务并直接调用相应专家；Investigate 承接跨线综合或独立复杂子题，不是必经上级。
-- **本轮确认范围：** 用户明确要的是默认 subagent 调用流程及结果驱动的自主调整，硬边界先弱化讨论；不涉及模型映射变更。五项总结方案随后获得批准并已部署。
-- **处理结果：** 已同步当前流程、返回处理和文件级修改范围，替换此前的复杂任务强制中转设计。
-
-> 用户（2026-11-15，原话）：我没懂啊，你不能直接给它加一个具体的路由逻辑吗？我看 Anthropic 里面好像也是这么设计的?
-
-后续澄清（2026-11-15，用户原话）：我说的路由规则不是model-routing.json，我说的是那种，我也不知道具体该怎么描述，就类似subagent调用流程吗？那种的？
-
-用户给出的分层原则（原文）：
-
-> 硬边界：谁能调用谁、哪些动作禁止【先不管或者弱一点】
-> + 默认路由：常见任务首先交给哪个角色
-> + 自主调整：根据返回结果决定是否追加调查
-
-回应：前一版过度强调复杂任务先交 Investigate。本轮按用户给出的 Context 直接组织各专家的结构修订；保留原评论便于核对这一纠正，不再把这次澄清重复列为需用户回答的技术选择。
-
-用户补充（2026-11-15，原话）：而且我觉得你有个前提就很不合适。就是你为什么要分成简单流程和复杂流程呢？我只要让他做了，那就说明我不确定啊。如果我不确定的话，你就让他走简单路线，那不是会出现错误累积吗？
-
-处理：撤回以任务表面简单程度决定调查/核查标准的设计。正文已改成统一证据闭环，并加入报告接收核查、未确认前提的处理和纠错回溯；相关运行指令已部署。
+R13 批准的是默认调用流程、按返回自主调整和统一证据核查，不是重设模型映射；澄清原话与理由见[评论归档](archive/agent-framework-remediation.md#r8r13统一结构默认调用流程与证据核查批准)。R14 将其落实为按问题划分工作线：定点核查可直派，需持续决策的专题交给负责人，Investigate 不作必经中转。该项不再征求同一决定。
 
 #### Q-005b：独立专题报告的长期地位
 
@@ -553,4 +539,4 @@ R13 已部署的入口包含默认角色表和按返回缺口续派规则，但�
 - **影响：** 决定流程何时继续补查、何时可以作为阶段性背景交付。
 - **待确认：** 这组问题导向标准是否足以表达你要的深度？有无你认为不可缺少的维度，例如机制、失败案例、基准协议或方法演进因果？
 
-本轮已修改 Agent、指南、契约和静态校验，并完成本地验证。Q-006 与 Q-005a 已部署；Q-003（Auditor/Critic/Debate 调度）保持待确认。真实科研任务效果仍待验证。
+Q-005b 与 Q-005c 的后续决定不阻塞现行 R14 工作流；真实任务若暴露产物归属或验收问题，应引用具体案例再收敛判据。

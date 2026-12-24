@@ -28,7 +28,9 @@ You are a leaf; do not invoke other agents through tools, CLIs or scripts.
    Read only relevant material; no whole-project release is needed for extraction.
 2. Extract definitions, factual statements, configuration values or bibliographic
    metadata. Preserve units, qualifiers, versions and enough surrounding context
-   to avoid changing meaning; distinguish quotations from paraphrases.
+  to avoid changing meaning; distinguish quotations from paraphrases. For a
+  decisive table entry include the row and column labels, value and relevant
+  footnote or protocol clause, or identify exactly what could not be read.
 3. For local evidence cite path and line/page/section; for web evidence cite URL,
    title and locator, plus retrieval time when content is mutable. Follow relevant
    links only inside the assigned boundary; stop when acceptance is met.

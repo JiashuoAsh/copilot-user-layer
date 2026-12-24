@@ -56,10 +56,10 @@ agents/
 │   └── critic.agent.md
 └── research/
     ├── entry/
-    │   ├── research-orchestrator.agent.md          # Research Run
-    │   ├── autonomous-research-orchestrator.agent.md # Research Auto
+    │   ├── research-run.agent.md                   # Research Run
+    │   ├── research-auto.agent.md                 # Research Auto
     │   ├── research-explore.agent.md               # Research Explore
-    │   └── research.agent.md                       # Research Investigate
+    │   └── research-investigate.agent.md          # Research Investigate
     ├── coordination/
     │   ├── implementation-lead.agent.md
     │   ├── experiment-lead.agent.md

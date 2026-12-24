@@ -1,9 +1,9 @@
 # Copilot User Layer Specification
 
-> **Status:** v5 — Paper Reader, task-scoped loading and lightweight dispatch; real-task acceptance recorded separately
+> **Status:** V6 refactor authorized and in progress; target-host acceptance not yet established
 > **Architecture baseline:** orchestrator-workers for research; native-first engineering retained
-> **Operational revision:** v5 / remediation R14 — question-driven workstreams for Research Context; unified evidence cycle and domain structure remain in force.
-> **Last updated:** 2026-11-15
+> **Operational revision:** route by deliverable, coordinate only dependent workstreams, and independently challenge important decisions before adoption. Native-first engineering and mode-specific authority remain in force.
+> **Last updated:** 2026-11-20
 > **Primary environment:** VS Code Copilot Agent
 
 Skill delivery revision: local adaptation v2 (2026-10-27); source and static-validation records live in `docs/skill-adaptations.md` and `docs/skill-validation.md`.
@@ -14,18 +14,20 @@ User-authorized domain-context extension (2026-11-13): `Research Context` is a s
 
 Approved R2 proposal-delivery and topic-record revision (2026-11-03) remains deployed; current rules are summarized in §6.9 and §18. Historical validation snapshots retain their scope. On 2026-11-11 the user confirmed existing behavior was already validated but not recorded; do not infer nonvalidation from old documentation gaps or invent a tool trace for that confirmation.
 
-Current decisions and remaining Q-003 are in [remediation R14](docs/discussions/agent-framework-remediation.md); the [v4 plan](docs/research-agent-v4-deployment.md) is a historical design record. Roles start from the short [collaboration core](research-guides/collaboration-core.md), then read task-triggered protocol sections. [Orchestration](research-guides/orchestration.md) owns authority/state, [task contracts](research-guides/task-contracts.md) describe lightweight dispatch and an optional strict JSON interface, and the [catalog](research-guides/model-routing.json) owns model bindings. The resolver is optional preflight, not a dispatcher or sandbox. No artificial call/depth quotas remain in active role/guide instructions. Runtime results remain separate in [acceptance evidence](docs/research-orchestration-validation.md); R14's live routing behavior remains to be observed in a natural task.
+The [documentation index](docs/README.md) separates current rules, acceptance evidence, active discussions, and historical records.
+
+The user authorized starting the [V6 refactor](docs/discussions/agent-collaboration-v6-architecture.md). The target file layout is in §4.2; the [V5 baseline](docs/discussions/agent-collaboration-v5.md), [R14 remediation](docs/discussions/agent-framework-remediation.md), and [v4 plan](docs/research-agent-v4-deployment.md) document earlier revisions. Roles start from the short [collaboration core](research-guides/collaboration-core.md), then read task-triggered protocol sections. [Orchestration](research-guides/orchestration.md) owns authority, scheduling and state; [task contracts](research-guides/task-contracts.md) cover lightweight dispatch and optional JSON; the [catalog](research-guides/model-routing.json) owns model bindings. The resolver is optional preflight, not a dispatcher or sandbox. No artificial call/depth quotas apply. [Acceptance evidence](docs/research-orchestration-validation.md) is version-scoped; old checks do not establish V6 host behavior or release status.
 
 ## Current agent-name and path migration
 
 | Historical name | Current name | Current path |
 |---|---|---|
-| Research Orchestrator | Research Run | `agents/research/entry/research-orchestrator.agent.md` |
-| Autonomous Research Orchestrator | Research Auto | `agents/research/entry/autonomous-research-orchestrator.agent.md` |
-| Research Investigation Coordinator | Research Investigate | `agents/research/entry/research.agent.md` |
+| Research Orchestrator | Research Run | `agents/research/entry/research-run.agent.md` |
+| Autonomous Research Orchestrator | Research Auto | `agents/research/entry/research-auto.agent.md` |
+| Research Investigation Coordinator | Research Investigate | `agents/research/entry/research-investigate.agent.md` |
 | Research Ideation Partner | Research Explore | `agents/research/entry/research-explore.agent.md` |
 
-The earlier name migration changed only names and paths. v4 additionally moves Research Implementer/Experiment Runner to `agents/research/workers/`, adds five bounded workers and changes task routing and allowlists. Historical snapshots retain their facts; navigation targets current locations. VS Code registration is not extrapolated to a CLI registry.
+The table maps names and paths, not equivalent authority or behavior. V6 separates the user-only Investigate entry from delegated evidence work, which goes to Evidence Lead when a workstream is needed. V4's worker move and routing are historical. VS Code registration is not extrapolated to a CLI registry.
 
 ## 0. Executive Contract
 
@@ -34,7 +36,7 @@ This document is the single source of truth for the user's personal Copilot Agen
 The system supports two top-level work modes:
 
 1. **Engineering**, owned by the native Copilot Agent;
-2. **Scientific research**, owned by the user-selected `Research Run` or `Research Auto`.
+2. **Scientific research**, owned by the user-selected entry for the requested outcome; `Research Run` and `Research Auto` own authorized end-to-end delivery.
 
 Native capabilities remain the default for engineering. Research roles are split where distinct task, tool and acceptance boundaries make model choice predictable; useful coordination and repeated checks are acceptable. Custom components still need concrete recurring responsibilities.
 
@@ -140,11 +142,12 @@ Tool availability is not routing policy. A role may be technically able to call 
 |---|---|---|
 | Ordinary software implementation and repository work | Native Agent | Direct-first; delegates selectively |
 | Scientific synthesis and authorized intertwined research delivery | `Research Run` or `Research Auto` | Workstream ownership, bounded delegation, project-state integration and final acceptance |
+| Open research directions, bounded scientific inquiry, or shared background | `Research Explore`, `Research Investigate`, or `Research Context`, respectively | Each owns only its user-requested deliverable (§6.1) |
 | Repository exploration | Native Explore | Concrete code facts, symbols, call sites, state flow |
 | Implementation/diff review | Native Code Review | Reviews code changes, not general reasoning |
 | Independent reasoning challenge | Critic | Reviews plans, diagnoses, designs, and validation gaps |
 
-Top-level coordinators are not nested. Either orchestration mode may delegate to Research Investigate, Implementation Lead and Experiment Lead, who delegate only to allowed experts/executors. Implementation Lead owns code delivery inside an authorized research effort; Native Agent owns ordinary engineering. Shared specialists remain directly usable for focused tasks. Research Explore remains user-started only.
+All five research entries are user-started and never call one another. Only Run and Auto may invoke Evidence Lead, Implementation Lead, and Experiment Lead. Only Context may invoke Domain Evidence Lead; it can delegate only four read-only evidence actions within public background. Leads may invoke only their allowlisted leaves and never one another. An entry may dispatch directly to its allowed leaves. Implementation Lead owns technical acceptance within authorized research; Native Agent owns ordinary engineering.
 
 ---
 
@@ -186,23 +189,19 @@ Workers should absorb large exploratory traces and return compact, structured fi
 
 ## P5. Research Uses Bounded Hierarchical Ownership
 
-The user-selected Research Run or Research Auto owns the full objective; workstream leads organize implementation and experiment delivery; Investigate owns scientific synthesis; experts/executors return scoped evidence. Defined tasks can reach specialists directly; all follow the same evidence cycle, without simple/complex verification exemptions. Start with the collaboration core and load relevant protocol/contract sections. User-explicit limits remain applicable; no framework call ledger is added.
+The user-selected entry owns its overall objective. Run and Auto may delegate project evidence, implementation, or experiment workstreams to their Leads; Context may delegate a scoped public-background workstream to Domain Evidence Lead. Investigate organizes and synthesizes a bounded user inquiry directly. Route each independently acceptable deliverable to one owner; an independent review is a separate deliverable. Defined tasks can go directly to the appropriate leaf; all follow the same evidence cycle. User-explicit limits still apply; no framework call ledger is added.
 
 ## P6. Delegation Is Aggressive but Bounded
 
-Delegate substantive independent investigations early, according to evidence gaps and real dependencies. No framework-defined call count, branch balance, maximum depth or debit/replenishment scheme applies. Respect user-explicit limits, actual host capabilities and role allowlists. Auto retains topic-scoped default authority (§18); batch work stays within its scope. Leads do not invoke peers, themselves or a root. Critic reviews substantive targets selectively; Q-003's further review-routing refinement remains pending. Instructions are not runtime enforcement.
+Delegate substantive independent investigations early, according to evidence gaps and real dependencies. No framework-defined call count, branch balance, maximum depth or debit/replenishment scheme applies. Respect user-explicit limits, actual host capabilities and role allowlists. Auto retains topic-scoped default authority (§18); batch work stays within its scope. Leads do not invoke peers, themselves or an entry. Critic reviews substantive targets selectively. Instructions are not runtime enforcement.
 
 ## P7. Reflection Is Selective
 
 Critic is high value when a concrete plan, diagnosis, design, or synthesis exists. It is not a ritual step for every simple task and not a first-wave discovery worker.
 
-## P8. Bounded Debate Moderator
+## P8. Independent Perspectives for Better Choices
 
-`Debate Moderator` is an independent, default-off worker for one important
-evidence-based dispute. It starts only when the four conditions in the
-collaboration plan and Research Investigate instructions are all satisfied.
-It does not impose pro/con roles, majority voting, consensus, source edits or
-experiment launches. A debate workflow is not required for ordinary tasks.
+In all five research entries, when the question or route is open or independent perspectives can change a real choice, organize an odd panel of at least three complementary read-only Agents from the first substantive dispatch. Send the user's wording, observations, locked constraints and original materials separately. Then share the original reports so the seats can challenge, revise and combine options. Give the best-supported current recommendation and what would change it. Use a strict majority of planned seats only for an unresolved preference between two eligible options after addressing material objections. Votes never decide facts, adoption or execution authority. Bounded source checks and fixed deliverables need no panel; unrelated authorized work can continue. See the [problem-solving protocol](research-guides/orchestration.md#面对问题时的多-agent-讨论).
 
 ## P9. Keep the System Explainable
 
@@ -253,36 +252,38 @@ agents/
 │   └── critic.agent.md
 └── research/
     ├── entry/
-    │   ├── research-orchestrator.agent.md
-    │   ├── autonomous-research-orchestrator.agent.md
-    │   ├── research.agent.md
+    │   ├── research-run.agent.md
+    │   ├── research-auto.agent.md
+    │   ├── research-investigate.agent.md
     │   ├── research-explore.agent.md
     │   └── research-context.agent.md
     ├── coordination/
+    │   ├── evidence-lead.agent.md
     │   ├── implementation-lead.agent.md
-    │   ├── experiment-lead.agent.md
-    │   └── debate-moderator.agent.md
+    │   └── experiment-lead.agent.md
     ├── specialists/
     │   ├── evidence-auditor.agent.md
     │   ├── experiment-designer.agent.md
     │   ├── literature-scout.agent.md
+    │   ├── method-designer.agent.md
     │   ├── paper-reader.agent.md
-    │   └── reproducibility-engineer.agent.md
-    ├── workers/
-    │   ├── source-extractor.agent.md
-    │   ├── code-locator.agent.md
-    │   ├── run-observer.agent.md
-    │   ├── validation-runner.agent.md
-    │   ├── bounded-editor.agent.md
-    │   ├── research-implementer.agent.md
-    │   └── experiment-runner.agent.md
-    └── inactive/
-        └── method-lead.agent.md
+    │   ├── reproducibility-engineer.agent.md
+    │   └── research-questioner.agent.md
+    └── workers/
+        ├── code-locator.agent.md
+        ├── experiment-runner.agent.md
+        ├── figure-producer.agent.md
+        ├── manuscript-drafter.agent.md
+        ├── research-implementer.agent.md
+        ├── result-analyst.agent.md
+        ├── run-observer.agent.md
+        ├── source-extractor.agent.md
+        └── validation-runner.agent.md
 ```
 
-There are 22 research/core Agent files: 21 active including Critic, and one inactive. Research registers four active directories separately: `entry/`, `coordination/`, `specialists/`, `workers/` under `agents/research/`. Five entry files are user entries; other active roles are allowlist targets. `inactive/` stays unregistered. Allowlists match exact names; this describes VS Code registration, not proof of live discovery in this delivery or a CLI registry.
+The V6 inventory is 25 files: one shared Critic, five user-only entries, three delegated Leads, seven read-only specialists, and nine leaf workers with distinct permissions (not all can write). The four research discovery directories are `entry/`, `coordination/`, `specialists/`, and `workers/`. Delegation uses exact-name allowlists; directory layout and frontmatter are configuration, not proof of discovery, permission enforcement or a CLI registry.
 
-Existing `core/` and `optional/` registration paths remain unchanged. v4 adds only `workers/` to the three existing Research directory entries and excludes `inactive/`.
+[Method Lead](docs/discussions/archive/method-lead-v5.md), [Bounded Editor](docs/discussions/archive/bounded-editor-v5.md), and [Debate Moderator](docs/discussions/archive/debate-moderator-v5.md) are V5 archives outside the V6 Agent tree and call graph. Method Designer proposes candidates, not workstream decisions. Bounded technical edits go to Research Implementer; authorized short checks go to Validation Runner. The calling coordinator now runs cross-challenge under the shared protocol (§P8).
 
 ## 4.3 Skills
 
@@ -356,9 +357,9 @@ This is not a mandatory full pipeline. Simple work may compress to inspect → e
 | A concrete UI, logic, or technical-feasibility question benefits from a throwaway artifact | `prototype` |
 | Interdependent unresolved decisions obscure a large effort's route across sessions | `wayfinder` |
 | Agent-consumed guidance or customization files need writing or maintenance | `writing-for-agents` |
-| Broad scientific synthesis is the primary task | User explicitly selects Research |
+| Broad scientific synthesis is the primary task | User selects the matching research entry (§6.1) |
 
-Do not route ordinary engineering work through Research Investigate or either Research orchestration entry.
+Do not route ordinary engineering work through a research entry.
 
 ## 5.3 Engineering Tool Routing
 
@@ -376,46 +377,31 @@ Do not route ordinary engineering work through Research Investigate or either Re
 
 # 6. Scientific Research Layer
 
-**Status:** v5 task-specific routing and progressive loading; runtime guarantees remain separate from configuration.
+**Status:** V6 deliverable-based routing and progressive loading; runtime acceptance is separate from configuration.
 
 ## 6.1 Research Topology
 
-The active Research Run or Research Auto owns decomposition, cross-workstream decisions, project-state integration and final acceptance. Research Investigate owns scientific investigation and synthesis; workstream leads own coherent delivery; existing experts keep distinct epistemic responsibilities.
+The user-selected entry owns decomposition, direct dispatch, synthesis and acceptance of its requested outcome. Run/Auto own cross-workstream decisions and authorized integration; each Lead accepts only its own workstream. Accepting a deliverable, adopting a scientific decision, and releasing an action are separate.
 
 | Role | Primary question | Optimization target |
 |---|---|---|
-| Research Run | How should a confirmed batch advance and be accepted? | coherent evidence-based delivery within batch authority |
-| Research Auto | How should a user-stopped continuous research loop advance and be accepted? | evidence-based progress until user stop/check or a genuine execution boundary |
-| Research Investigate | Which scientific findings and judgments are justified? | evidence synthesis and uncertainty handling |
-| Implementation Lead | Does actual code implement the method faithfully? | technical integration and verification |
-| Experiment Lead | What do protocol-consistent experiments establish? | execution coordination and interpretation |
-| Research Implementer | How is this bounded code change implemented and checked? | scoped, faithful implementation |
-| Experiment Runner | What actually ran and produced these artifacts? | process, protocol and result provenance |
-| Literature Scout | What relevant prior work exists? | coverage, recall, bibliographic accuracy |
-| Evidence Auditor | Do the claims follow from the evidence? | skepticism, fairness, confounder detection |
-| Experiment Designer | What test would distinguish competing explanations? | discriminating controls, baselines, metrics |
-| Reproducibility Engineer | Can the method actually be implemented and reproduced? | concrete requirements, hidden choices, feasibility |
-| Critic | What important weakness remains? | independent challenge |
-| Paper Reader | What does this concrete paper actually do? | independent deep reading using the `paper-reading` method |
+| Research Explore | What question or method is worth considering? | candidates, objections and a recommendation; no adoption, code changes or runs |
+| Research Investigate | Is this bounded claim, material or manuscript supported? | sourced judgment or review; no project adoption, source/manuscript edits or runs |
+| Research Context | What reusable, neutral background belongs in this domain library? | supported background and authorized library updates, not topic judgments |
+| Research Run | What should be delivered within the confirmed scope? | accepted batch or requested status, reanalysis, figures or manuscript changes; no authority escalation from a status query |
+| Research Auto | What should advance under the user's explicit topic-scoped autonomy request? | evidence-backed decisions and outputs until user stop or a real boundary; read-only requests remain read-only |
+| Evidence Lead | Does a bounded evidence question need multiple sources and follow-up? | read-only workstream report with original objections, conflicts and gaps; no project adoption |
+| Domain Evidence Lead | Does a scoped public-background question require evidence-driven follow-up? | read-only cross-source synthesis with versions, applicability, counterevidence and gaps; no library writes |
+| Implementation Lead | Do dependent changes or linked repairs meet the fixed contract? | accepted code snapshot with matching validation evidence; does not co-edit source or run formal experiments |
+| Experiment Lead | How should an already released batch run? | batch receipts, coverage, state and blockers; no protocol changes, scope expansion or research inference |
 
-Research fact work uses Source Extractor, Code Locator and Run Observer; settled CPU checks use Validation Runner, fixed-semantic changes use Bounded Editor. These five workers default to economy through the catalog. Existing specialists handle synthesis/judgment, and Implementer/Runner handle technical changes and run control. Native Explore remains available for ordinary engineering. Main entry models stay user-selected; child defaults, upgrades and required evidence come from the catalog, never a physical model field copied into Agent files.
+The seven specialists return read-only judgments, not assigned report files. Source Extractor, Code Locator, and Run Observer are read-only workers: they locate facts, code, and run evidence respectively. Validation Runner executes only approved short checks and can write designated logs; Research Implementer edits only assigned code and does not execute checks. Experiment Runner performs only the released action on the specified run and writes run-owned receipts. Result Analyst runs approved local analysis and writes only assigned analysis products; Figure Producer delivers assigned figure files and editable sources, with local rendering only when authorized; Manuscript Drafter returns text or writes an assigned draft, never the main manuscript. Only the authorized Run or Auto entry integrates the main manuscript for the request; submission and publication are not implicit.
+
+Main entry models stay user-selected; child defaults, upgrades and evidence requirements come from the catalog. Agent allowlists define configured edges; a role contract does not confer authority or guarantee hard tool isolation.
 
 ## 6.2 Research Investigate
 
-Current frontmatter behavior:
-
-```yaml
-user-invocable: true
-disable-model-invocation: false
-```
-
-Maintained coordinator tool set (configured):
-
-```text
-vscode + read + edit + search + web + agent + todo
-```
-
-The coordinator remains a scientific investigation and synthesis worker, not the end-to-end owner. It may be called by the two orchestration modes and may delegate approved scientific workers, but it does not own implementation, experiment launch or cross-workstream final acceptance. Its `edit` access is for authorized research records only, not source-code implementation. No hard-coded model changes are required.
+Research Investigate is a user-only entry for a bounded scientific question, evidence review or manuscript review. It directly delegates to allowlisted leaves and returns a sourced answer, review or requested proposal recommendation; it neither delegates to a Lead nor accepts delegated work from another entry. A multi-source evidence workstream inside Run/Auto goes to Evidence Lead instead. See the [investigation guide](research-guides/investigation.md) for task-specific guidance.
 
 ## 6.3 Literature Scout
 
@@ -430,8 +416,8 @@ Responsibilities:
 Current capability set:
 
 ```text
-web + search + read + edit (assigned independent reports only)
-semanticscholar/* + arxiv/* + zotero/*
+web + search + read
+scholarly retrieval via Semantic Scholar, arXiv, and read-only Zotero tools
 ```
 
 Semantic policy:
@@ -461,8 +447,8 @@ Focus:
 Current capability set:
 
 ```text
-read + search + web + edit (assigned independent reports only)
-semanticscholar/* + arxiv/* + zotero/*
+read + search + web
+allowlisted read-only Semantic Scholar, arXiv, and Zotero tools
 ```
 
 Academic and Zotero sources are for evidence retrieval and verification. The worker should not modify the Zotero library.
@@ -480,8 +466,8 @@ Focus:
 Current capability set:
 
 ```text
-read + search + web + edit (assigned independent reports only)
-context7/* + huggingface/*
+read + search + web
+allowlisted Context7 documentation and Hugging Face Hub lookup
 ```
 
 Context7 and Hugging Face are used only when technical documentation or model/dataset facts materially affect the design.
@@ -499,11 +485,11 @@ Focus:
 Current capability set:
 
 ```text
-read + search + web + execute + edit (assigned independent reports only)
-context7/* + huggingface/*
+read + search + web
+allowlisted Context7 documentation and Hugging Face Hub lookup
 ```
 
-Execution is used for bounded inspection and validation relevant to reproducibility, not for taking ownership of general implementation.
+This is read-only feasibility work: do not install dependencies, edit code, or execute checks. An authorized short check goes to Validation Runner under the responsible execution entry or Implementation Lead.
 
 ## 6.7 Critic
 
@@ -511,22 +497,25 @@ Critic is a shared, read-only reasoning worker. It challenges plans, designs, di
 
 ## 6.8 Canonical Research Routes
 
+Each of the five entries and four Leads owns its triggers, first dispatch and follow-up in its `.agent.md` routing section. See the [dispatch index](research-guides/task-contracts.md#入口怎么选). The routes below summarize examples, not an additional dispatch policy. Leaves do not delegate.
+
 | Task shape | Preferred route |
 |---|---|
 | Broad literature question | Scout discovery → Reader for identified analysis gaps → cross-source synthesis and verification; audit only for concrete doubts |
-| Neutral cross-topic background research and maintenance | Context directly organizes Scout, Reader and Investigate, with targeted audit/reproducibility when needed; integrates the standard domain library |
+| Neutral cross-topic background research and maintenance | Context hosts a scope panel for open inquiries, delegates follow-up workstreams to Domain Evidence Lead and keeps bounded checks on the short path. Integrates only the authorized domain library |
 | One concrete paper or named comparison set | Paper Reader using `paper-reading`; targeted audit/feasibility only as needed |
-| New method design | Literature Scout → Experiment Designer → Reproducibility Engineer → Critic when substantive |
+| Open question or candidate method | Explore (or authorized Run/Auto work) applies §P8 at first dispatch to generate or compare options; use the [dispatch table](research-guides/task-contracts.md#入口怎么选) for seats and single-deliverable routes |
 | Existing method evaluation | Evidence Auditor + Experiment Designer; Reproducibility Engineer if implementation feasibility matters |
 | Method-to-code translation | Reproducibility Engineer for requirements; Implementation Lead → Research Implementer for authorized delivery |
-| Intertwined literature–method–implementation–experiment goal | Research Run/Auto → Research Investigate / relevant workstream leads → scoped experts/executors; project-state feedback loop |
-| Authorized experiment execution | Experiment Lead → Experiment Runner; fixed inputs, unique logs and recorded process/exit evidence |
-| Strong competing hypotheses | Evidence Auditor + Experiment Designer → coordinator synthesis → Critic |
+| Intertwined literature–method–implementation–experiment goal | Run/Auto → allowed leaves for single deliverables, or relevant Lead → allowed leaves for dependent workstreams |
+| Authorized experiment execution | Run/Auto → Experiment Runner for a single released action, or Experiment Lead for an already released dependent batch; fixed inputs, unique logs and receipts |
+| Strong competing hypotheses | Complementary independent judgments, cross-challenge via the coordinator, then a decision within the entry's authority |
 | Given-source bibliographic facts | Source Extractor for delegated extraction; direct minimal work when appropriate |
 | Research code locations/call paths | Code Locator; interpretation/diagnosis returns to the relevant judgment role |
 | Specified run status/raw metrics | Run Observer; lifecycle actions remain Experiment Runner tasks |
 | Existing short CPU checks | Validation Runner with explicit commands/environment/output scope |
-| Fixed-semantic edits with existing acceptance | Bounded Editor; technical/scientific ambiguity returns to parent |
+| Fixed-semantic technical edits | Research Implementer; Validation Runner independently checks the specified snapshot when required |
+| Recompute results, produce a figure, or draft text | Run/Auto → Result Analyst, Figure Producer, or Manuscript Drafter, respectively; each has its own deliverable and scope |
 
 ## 6.9 Proposal Delivery and Topic Records — Current R2 Rules
 
@@ -535,7 +524,7 @@ For a complete research concept/proposal or substantive revision, actually read 
 | User entry | Required guide-read trigger |
 |---|---|
 | Research Explore | Delivering a complete concept or proposal; remains user-started |
-| Research Investigate | Asked to design a method or deliver a complete research proposal |
+| Research Investigate | Asked to assess a method or return a complete proposal recommendation; does not adopt it or write shared records |
 | Research Run | Forming or substantively revising a proposal within its batch scope |
 | Research Auto | Initially forming a proposal, substantively revising it, or responding to a user-requested proposal check; routine updates record deltas |
 
@@ -543,7 +532,7 @@ Before reading or writing project records, locate the actual topic using [projec
 
 The project-record guide owns file responsibilities and splitting: brief is the entry; proposal is the scientific argument; a simple method stays there, while an independently reviewable method may use `method.md` or `methods/<method-id>.md` as its single detailed body. Evidence, protocol, implementation mapping and orchestration state have distinct responsibilities and link to that body. [Orchestration](research-guides/orchestration.md) owns topic-aware task packets, revisions and integration: one active root integrates all shared records of the same topic; leads and leaves return scoped artifacts. Without an execution root, the existing topic-record maintainer integrates concept-stage records. Different topic folders do not remove shared-source write conflicts.
 
-Research Investigate synthesizes method definitions, Research Explore forms them during concept development, and the active root/record maintainer integrates them. Implementation Lead and Experiment Lead receive the method contract for implementation and validation. Method Lead remains inactive; names, tools, registration and the call graph are unchanged. Approval, deployment outcome and effective-guide links are recorded in the [discussion result](docs/discussions/research-proposal-and-record-layout.md); original comments remain in its linked archive.
+Research Explore develops candidates and Research Investigate can assess a bounded method question. Method Designer proposes candidates, not adopted methods. The authorized active root or record maintainer integrates adopted versions as applicable; Implementation Lead and Experiment Lead receive the adopted versions needed for their work, without authority to revise scientific constraints. The [R2 discussion result](docs/discussions/research-proposal-and-record-layout.md) records the original approval and deployment scope, not the V6 call graph.
 
 ---
 
@@ -645,7 +634,7 @@ No additional MCP server is justified at this stage. The next work is routing ha
 
 ## 8.3 Whole-Server Exposure
 
-Whole-server references are intentionally used to avoid brittle per-tool lists:
+Where appropriate, whole-server references avoid brittle per-tool lists:
 
 ```yaml
 'context7/*'
@@ -657,7 +646,7 @@ Whole-server references are intentionally used to avoid brittle per-tool lists:
 
 VS Code validates these references against canonical lowercase server identifiers. The display/configuration key in `mcp.json` may retain camelCase, while custom-agent wildcard references use the canonical lowercase form.
 
-Whole-server exposure is accepted only with role-level semantic constraints. In particular, Literature Scout and Evidence Auditor remain read-only toward Zotero even though the server exposes write tools.
+Whole-server exposure is accepted only where compatible with role constraints. V6 read-only specialists use role-specific retrieval tools where a whole server would expose unrelated writes; for example, Literature Scout and Evidence Auditor list read-only Zotero tools rather than `zotero/*`. Read-only behavior and hard host enforcement are separate claims.
 
 ## 8.4 Provider Routing Rules
 
@@ -735,7 +724,7 @@ Examples:
 
 - Literature Scout may read Zotero but not mutate it.
 - Research Investigate delegates rather than collecting every server itself.
-- Reproducibility Engineer may execute bounded diagnostics but does not own general implementation.
+- Reproducibility Engineer assesses feasibility from read-only evidence; authorized short diagnostics are assigned separately to Validation Runner.
 - Jupyter is not introduced into ordinary projects merely because it is available.
 
 ## 9.2 Destructive and External Actions
@@ -754,13 +743,15 @@ Browser automation is not part of the maintained baseline. Zotero and dedicated 
 
 # 10. Verified Evidence and Known Gaps
 
-## 10.1 Verified
+## 10.1 Previously Verified (Version-Scoped)
+
+These are earlier environment and workflow observations, not V6 revalidation. Consult the [evidence record](docs/research-orchestration-validation.md) for the corresponding configuration and limits.
 
 - custom endpoint chat, Agent mode, tool calling, and subagent execution work;
 - Explore and custom workers execute through the current endpoint;
 - Critic works as a shared custom subagent;
 - Native Code Review is enabled;
-- Research Investigate can route to multiple specialized workers;
+- the earlier investigation entry routed to multiple specialized workers;
 - registered `paper-reading` routing works;
 - Context7 completed a real current-documentation query;
 - Semantic Scholar server started, exposed tools, and matched a paper by title;
@@ -775,6 +766,7 @@ Browser automation is not part of the maintained baseline. Zotero and dedicated 
 
 | Gap | Impact | Blocking? |
 |---|---|---:|
+| V6 target-host discovery, dispatch and role/action boundaries require fresh traces | Earlier evidence cannot establish V6 behavior | Required before claiming V6 host acceptance |
 | Live provider routing is configured but not exhaustively exercised | Coverage remains task-specific | No |
 | Semantic Scholar API key not yet issued | Lower rate limits | No |
 | Detailed traces for user-confirmed pre-v4 behavior are not archived | User confirms existing behavior validated; historical records retain their narrower scope | Not a reason to repeat all prior tests; new paths need scoped evidence |
@@ -799,18 +791,18 @@ This specification does not claim:
 
 ## 11.1 Maintained Architecture
 
-The following define the maintained v5 responsibilities:
+The following define the V6 refactor target:
 
 - Native Agent as ordinary engineering owner;
-- Research Run and Research Auto as the two user-selected owners for authorized intertwined delivery;
-- Research Investigate as the reusable scientific investigation and synthesis worker;
-- Implementation Lead and Experiment Lead plus seven leaf workers under task contracts;
+- five non-delegable user entries, including Run and Auto for authorized intertwined delivery and Investigate for standalone bounded inquiry;
+- Evidence Lead, Implementation Lead, and Experiment Lead for delegated workstreams; only Run and Auto call them;
+- Domain Evidence Lead for a scoped public-background workstream; only Context calls it;
+- seven read-only scientific specialists and nine leaf workers with task-specific read, write and execution boundaries (§4.2 and §6.1);
 - task-type defaults and exact Local bindings in one catalog, with optional role-aware preflight and explicit model selection;
-- Literature Scout, Paper Reader, Evidence Auditor, Experiment Designer, and Reproducibility Engineer as distinct workers; assigned report artifacts may be written without owning shared research bodies;
 - Critic as a shared independent reviewer;
 - `paper-reading` as Paper Reader's on-demand method reference;
-- no top-level coordinator nesting or peer-lead recursion; nesting follows the actual allowlist, without artificial depth quotas;
-- Debate Moderator as a bounded, default-off dispute workflow;
+- no entry-to-entry calls, peer-Lead calls or delegation by leaves; exact allowlists and no artificial depth quotas;
+- independent judgments and cross-challenge to find and improve options when a problem calls for a choice, distinct from adoption, execution release and post-delivery review.
 
 ## 11.2 Evolvable Capability Layer
 
@@ -839,7 +831,7 @@ Capability changes should preserve the maintained ownership model unless the use
 
 # 12. Immediate Next Plan
 
-Current work follows [remediation R14](docs/discussions/agent-framework-remediation.md) and its adopted scope; Q-003 remains pending. R2 topic/proposal/default-authority rules remain in force. User-confirmed existing behavior and new-path evidence are recorded separately. N1–N5 below is the historical v1 plan, not a new test or approval queue.
+Current work follows the authorized [V6 refactor](docs/discussions/agent-collaboration-v6-architecture.md): align the role files, call graph, guides, route catalog and scope checks; then concentrate static checks and controlled target-host traces on the changed paths. Check both allowed and forbidden calls, independent cross-challenge before adoption, revision-bound acceptance, and separate analysis, figure and manuscript permissions. Do not launch formal training for framework acceptance. R2 topic/proposal/default-authority rules continue within current mode boundaries. [R14 and its open items](docs/discussions/agent-framework-remediation.md) remain revision-scoped. N1–N5 below is the historical v1 plan, not a new test or approval queue.
 
 ## N1. Literature Scout Routing Patch — Next
 
@@ -893,8 +885,8 @@ After N1–N3:
 | Scoped Research Implementer | Added in v2 for delegated scientific implementation; not a replacement for all native engineering |
 | Scientific Analyst agent | Historical name rejected; Q-001 now supplies Paper Reader with `paper-reading` method |
 | Generic Researcher worker | Rejected; responsibility would be too broad |
-| Maintained Multi-Agent Debate | Rejected for v1 |
-| Unbounded agent swarm or recursive coordinator chains | Cycles and wildcard allowlists excluded; v5 uses an explicit acyclic graph without artificial depth quotas |
+| Dedicated Debate Moderator | Historical v2.1–V5 role; archived for V6. Coordinators organize cross-challenge under §P8 |
+| Unbounded agent swarm or recursive coordinator chains | V6 uses an explicit acyclic graph without wildcard allowlists or artificial depth quotas |
 | Browser automation MCP | Excluded from current baseline |
 | Generic filesystem/memory/database MCP expansion | Excluded without a recurring need |
 | Safety Hooks as a blocking dependency | Deferred |
@@ -909,7 +901,7 @@ The current User Layer architecture is accepted within the actual validation sco
 1. ordinary engineering and intertwined research have explicit owners;
 2. ordinary engineering remains direct-first;
 3. research workers retain distinct cognitive responsibilities;
-4. no coordinator cycles exist; research leads may invoke only allowed leaves under inherited authority;
+4. the five research entries are user-only; only Run/Auto may invoke Leads, and Leads invoke only allowed leaves under inherited authority;
 5. Skills represent reusable procedures rather than duplicate roles;
 6. MCP servers are treated as capabilities rather than new owners;
 7. agent frontmatter uses valid canonical server references;
@@ -921,7 +913,8 @@ The current User Layer architecture is accepted within the actual validation sco
 13. completion claims cite validation actually performed;
 14. architecture changes require a demonstrated role-level gap;
 15. capability changes require a real use case and targeted validation;
-16. the system remains small enough to explain and maintain.
+16. the system remains small enough to explain and maintain;
+17. controlled target-host traces establish the changed dispatch, independent challenge, authorization and acceptance behavior being claimed; static checks are not a substitute.
 
 ---
 
@@ -952,9 +945,11 @@ The current User Layer architecture is accepted within the actual validation sco
 | D020 | Use `verification-before-completion` as completion evidence gate | Accepted |
 | D021 | Keep Hooks optional and non-blocking | Deferred |
 | D023 | Freeze overall role architecture at v1 | Superseded in research scope by D031 |
-| D031 | Use a user-selected orchestration root → investigation/workstream leads → scoped experts/executors for intertwined scientific delivery | Updated 2026-10-30 to two roots and bounded Moderator; configured, runtime evidence separate |
+| D031 | Use a user-selected orchestration root → investigation/workstream leads → scoped experts/executors for intertwined scientific delivery | Updated 2026-10-30 to two roots and bounded Moderator; historical topology superseded by D034 |
 | D032 | Keep one project-state integration writer, revision-aware task packets and explicit execution provenance | Accepted in collaboration protocol |
 | D033 | Complete coherent framework changes before consolidated Agent-run validation; avoid recurring user smoke-test requests | User instruction 2026-10-29 |
+| D034 | Use five user-only entries, three scoped Leads, and direct dispatch by deliverable | V6 refactor start authorized 2026-11-20; discussion trigger refined in D035 |
+| D035 | Use complementary odd panels when facing an open problem or a choice that benefits from independent perspectives, including domain background work | R8 written locally 2026-11-21; target-host acceptance not established |
 
 ## Capability Decisions
 
@@ -975,6 +970,11 @@ The current User Layer architecture is accepted within the actual validation sco
 # 16. Change Log
 
 Entries below are historical snapshots. Legacy role names in those entries are intentionally preserved; consult the current-name/path migration table at the top for present-day names and locations.
+
+## 2026-11-20 — V6 Refactor Authorized
+
+- Recorded the V6 file inventory, separated user-started investigation from delegated evidence coordination, and linked the three retired V5 role definitions without treating them as active Agents.
+- Distinguished read-only scientific judgments from assigned execution artifacts and authorized main-manuscript integration. This records the refactor and its scope, not host acceptance.
 
 ## 2026-11-15 — v5 Scoped Loading and Confirmed Remediation
 
@@ -1131,9 +1131,9 @@ Deployment verifies the exact files, Copilot-specific frontmatter, references, a
 
 The user's main workload combines literature, method development, implementation and experiments. They explicitly requested completing the framework before consolidated validation, with Agent-run checks rather than recurring manual validation requests.
 
-The executable instructions and task contract live in [the collaboration protocol](research-guides/orchestration.md); this section records architecture, not a second copy of its operational rules. Research Run and Research Auto own the end-to-end task, Research Investigate owns scientific investigation, two workstream leads organize implementation and experiment delivery, and scoped experts/executors form the bounded worker layer. Debate Moderator handles only qualifying disputes. Direct specialist calls remain appropriate for focused questions.
+The original 2026-10-29 architecture assigned scientific investigation to the investigation coordinator and implementation/experiment work to two Leads, with Debate Moderator for qualifying disputes. That is historical. The V6 topology is in §6.1; the executable rules live in [the collaboration protocol](research-guides/orchestration.md).
 
-In the 2026-10-30 validation snapshot, the active Local user settings had `chat.subagents.allowInvocationsFromSubagents: true` and one research agent discovery root; that snapshot did not include the later directory migration. Current directory registration is recorded in §4.2. The usual configured path has two delegation edges; the bounded Moderator path can have three: root → investigation coordinator → Moderator → expert. Leaves lack the agent tool. Runtime discovery and nesting require current traces; do not infer compatibility from filenames or editor validation.
+In the 2026-10-30 validation snapshot, the active Local user settings had `chat.subagents.allowInvocationsFromSubagents: true` and one research agent discovery root; the bounded Moderator route then had three edges. The V6 configured paths are entry → leaf or Run/Auto → Lead → leaf. Runtime discovery and nesting require current traces; do not infer compatibility from filenames or editor validation.
 
 Shared records are ordinary files located per topic under the [project-record rules](research-guides/project-records.md), with all shared bodies integrated by one active root for that topic. Code/worktrees, records and run artifacts may have different roots. No daemon, mailbox, same-worker resume, automatic scheduling/merging or monitoring after session exit is added. Re-dispatch uses actual records. v5 removes artificial quotas; file ownership and semantic restrictions remain instructions, not a sandbox.
 
@@ -1149,10 +1149,10 @@ Concentrated validation covers the actual agent files, allowed-edge graph, leaf 
 
 The user approved deployment of `Research Context` after the [domain-background discussion](docs/discussions/agent-collaboration-v5-01-context.md). This manual user entry serves a specified domain/project library across topics, without requiring a candidate topic, proposal or experiment. Its operational method lives in [domain-context](research-guides/domain-context.md), with discovery and ownership in [project records](research-guides/project-records.md) and evidence retrieval in [literature rules](research-guides/literature-rules.md).
 
-Context owns neutral background synthesis and maintenance; Explore owns direction priority, new methods and experiment concepts. Context preserves the selected main model and delegates using its current explicit allowlist, including Paper Reader and Investigate. R7 permits assigned independent reports; Context integrates public knowledge and does not grant execution to reproduction specialists. It adds no `research.context` type because it is user-started, not an automatically callable worker. No provider settings or global approvals change.
+Context owns neutral background synthesis and maintenance; Explore owns candidate directions, methods and experiment concepts. Context can directly call Literature Scout, Paper Reader, Source Extractor, Evidence Auditor and Critic, and can assign a scoped workstream to Domain Evidence Lead. The latter delegates only to the four evidence leaves, not Critic, and returns a read-only synthesis. The R7 assigned-report allowance and R14 Context → Investigate route describe earlier revisions, not current permissions or call edges. Context remains user-started and does not change provider settings or global approvals.
 
 Actual background uses project `context/README.md` and `context/<domain>/README.md`, including single-domain projects, or the same domain structure in an explicitly specified independent library. Standard domain bodies are problem-settings, challenges, literature-map, benchmarks, topics, open-questions and papers, as defined in the domain guide. Authorized legacy-library maintenance adapts content and references to this structure, preserving sources and user material; no cross-project batch migration is implied. This personal configuration repository is not the default background library.
 
-Context directly organizes Scout discovery, Reader deep analysis and Investigate cross-track synthesis; Investigate consumes verified existing reports before requesting new research. Reports retain detailed reasoning while return messages carry references and key findings. Every task obtains and checks evidence; supplied facts are not accepted solely because another Agent asserted them. Corrections propagate through dependent comparisons and conclusions. One active background-maintenance session integrates public bodies; topic maintainers independently own topic decisions. Shared files provide neither cross-window messages nor locks, automatic synchronization or a daemon. Source availability affects confidence in implementation-dependent evidence but is not a universal paper-truth test.
+For open inquiries Context first convenes independent scope judgments, then settles dynamic workstreams. Defined tasks go directly to evidence leaves; each investigation needing follow-up goes to an independent Domain Evidence Lead instance. That Lead selects and verifies evidence within the brief and returns a synthesis to Context. Context transfers accepted prerequisites between tracks in fresh calls, verifies decisive sources and integrates cross-track findings. Each return preserves reasoning and direct evidence; corrections propagate through dependent comparisons. One authorized background-maintenance session writes public bodies; topic maintainers own topic decisions. Neither the call model nor shared files provide peer messages, mid-call updates, locks, automatic synchronization or a daemon. Source availability affects confidence in implementation-dependent evidence but is not a universal paper-truth test.
 
-Deployment evidence is recorded in [framework validation](docs/research-orchestration-validation.md). Static checks, host discovery and scientific task quality remain separate claims. The user approved the summarized unified structure, evidence cycle, default subagent workflow, autonomous follow-up and error propagation fixes on 2026-11-15. These supersede earlier simple/complex verification exemptions and arbitrary domain-library layout compatibility. Q-003's broader review/debate redesign remains pending.
+Earlier deployment evidence is recorded in [framework validation](docs/research-orchestration-validation.md). Static checks, host discovery and scientific task quality remain separate claims. The user approved the unified structure, evidence cycle, default subagent workflow, autonomous follow-up and error propagation fixes on 2026-11-15. This approval does not establish V6 behavior or close revision-specific discussion items.

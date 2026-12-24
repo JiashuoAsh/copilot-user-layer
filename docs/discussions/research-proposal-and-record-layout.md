@@ -27,9 +27,11 @@
 | 课题定位、记录职责与按需拆分 | [项目记录规范](../../research-guides/project-records.md) |
 | 授权、版本、派工与单写者 | [科研协作协议](../../research-guides/orchestration.md) |
 | 协作与运行记录 | [协作记录模板](../../research-guides/templates/orchestration-record.md)、[实验运行模板](../../research-guides/templates/experiment-run.md) |
-| 用户层整体约定 | [总规范](../../COPILOT_USER_LAYER_SPEC.md)、[协作总体规划](../research-agent-collaboration-plan.md) |
+| 用户层整体约定 | [总规范](../../COPILOT_USER_LAYER_SPEC.md) |
 | 检查结果与覆盖边界 | [本次部署验收](../research-orchestration-validation.md#2026-11-03-研究方案与课题记录部署) |
 | 原始评论及被替代决定 | [评论与决定历史](archive/research-proposal-and-record-layout.md) |
+
+实施时的设计背景见[历史协作总体规划](../research-agent-collaboration-plan.md)，不作为当前规则。
 
 ## 验证与使用边界
 

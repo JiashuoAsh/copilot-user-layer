@@ -9,11 +9,11 @@
 | 讨论项 | 定稿结果 | 当前有效位置 |
 |---|---|---|
 | P-004：必要读取范围 | 父级把适用规范和相关材料随包列入；业务材料可按相关目录授权；目录内相关依赖自主读取，目录外缺项由父级在上游授权内补齐；读写与执行动作分开 | [任务契约：必要读取范围](../../research-guides/task-contracts.md#必要读取范围)、[协作协议入口](../../research-guides/orchestration.md#任务包与返回契约) |
-| P-002、Q-001、Q-002：返回内容 | 先结论后依据，保留反对证据、分歧、失败和不确定性，压缩重复搜索过程；普通报告可用自然语言，确有程序消费者时才规定结构 | [报告与验收要求](../../research-guides/task-contracts.md#输出验收与升级) |
+| P-002、Q-001、Q-002：返回内容 | 先结论后依据，保留反对证据、分歧、失败和不确定性，压缩重复搜索过程；普通报告可用自然语言，确有程序消费者时才规定结构 | [报告与验收要求](../../research-guides/task-contracts.md#报告与验收) |
 | P-001、P-005、Q-003：轻量观测 | 显式启用的临时探针保存有限角色/请求模型/任务 ID；离线摘要按会话与调用 ID 关联，可选导入 resolver 原输出比较参数 | [使用说明](../../hooks/research-observer/README.md)、[摘要脚本](../../hooks/research-observer/summarize.cjs) |
 | P-003：最少必要 hash | 不扩大文件校验范围；现有 catalogHash 保留 | [现有预检脚本](../../scripts/resolve-research-task.cjs)，本轮未改 |
 | handoff | 继续仅作为用户显式调用的接口，不参与自动父子调用 | [现有技能](../../skills/handoff/SKILL.md)，本轮未改 |
-| P-006：Lead 选路 | 沿用现有规则：简单独立任务可直达执行者，需要协调多项依赖时交 Lead | [Research Run](../../agents/research/entry/research-orchestrator.agent.md)，本轮未改 |
+| P-006：Lead 选路 | 沿用现有规则：简单独立任务可直达执行者，需要协调多项依赖时交 Lead | [Research Run](../../agents/research/entry/research-run.agent.md)，R6 未改 |
 
 规则正文已承接到共享契约，启用、关闭、预检保存和摘要命令统一维护在探针说明，不在讨论稿重复维护完整方案。
 

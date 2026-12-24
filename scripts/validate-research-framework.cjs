@@ -5,48 +5,67 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const roots = ['Research Run', 'Research Auto'];
-const rootChildren = ['Research Investigate', 'Implementation Lead', 'Experiment Lead', 'Literature Scout', 'Paper Reader', 'Evidence Auditor', 'Experiment Designer', 'Reproducibility Engineer', 'Research Implementer', 'Experiment Runner', 'Critic', 'Debate Moderator', 'Source Extractor', 'Code Locator', 'Run Observer', 'Validation Runner', 'Bounded Editor'];
+const userEntries = ['Research Explore', 'Research Investigate', 'Research Context', 'Research Run', 'Research Auto'];
+const evidenceLeaves = ['Literature Scout', 'Paper Reader', 'Source Extractor', 'Evidence Auditor'];
+const designLeaves = ['Research Questioner', 'Method Designer'];
+const reviewLeaves = ['Experiment Designer', 'Critic', 'Reproducibility Engineer'];
+const leads = ['Evidence Lead', 'Implementation Lead', 'Experiment Lead'];
+const domainLead = 'Domain Evidence Lead';
+const runChildren = [...leads, ...evidenceLeaves, ...designLeaves, ...reviewLeaves, 'Code Locator', 'Research Implementer', 'Validation Runner', 'Experiment Runner', 'Run Observer', 'Result Analyst', 'Figure Producer', 'Manuscript Drafter'];
 const expected = {
-  'Research Run': rootChildren,
-  'Research Auto': rootChildren,
-  'Research Investigate': ['Source Extractor', 'Code Locator', 'Critic', 'Literature Scout', 'Paper Reader', 'Evidence Auditor', 'Experiment Designer', 'Reproducibility Engineer', 'Debate Moderator'],
-  'Research Explore': ['Source Extractor', 'Code Locator', 'Critic', 'Literature Scout', 'Paper Reader', 'Evidence Auditor', 'Experiment Designer', 'Reproducibility Engineer', 'Research Investigate'],
-  'Research Context': ['Source Extractor', 'Code Locator', 'Literature Scout', 'Paper Reader', 'Research Investigate', 'Evidence Auditor', 'Reproducibility Engineer', 'Critic'],
-  'Debate Moderator': ['Literature Scout', 'Evidence Auditor', 'Experiment Designer', 'Reproducibility Engineer', 'Critic'],
-  'Implementation Lead': ['Code Locator', 'Reproducibility Engineer', 'Research Implementer', 'Validation Runner', 'Bounded Editor', 'Critic'],
-  'Experiment Lead': ['Experiment Designer', 'Experiment Runner', 'Run Observer', 'Evidence Auditor', 'Reproducibility Engineer'],
+  'Research Run': runChildren,
+  'Research Auto': runChildren,
+  'Research Explore': [...evidenceLeaves, ...designLeaves, ...reviewLeaves],
+  'Research Investigate': [...evidenceLeaves, ...reviewLeaves, 'Code Locator'],
+  'Research Context': [...evidenceLeaves, 'Critic', domainLead],
+  [domainLead]: evidenceLeaves,
+  'Evidence Lead': [...evidenceLeaves, 'Critic', 'Code Locator'],
+  'Implementation Lead': ['Critic', 'Reproducibility Engineer', 'Code Locator', 'Research Implementer', 'Validation Runner'],
+  'Experiment Lead': ['Experiment Runner', 'Run Observer'],
 };
 const builtins = new Set(['Explore']);
-const executors = new Set(['Research Implementer', 'Experiment Runner']);
+const retired = ['Debate Moderator', 'Bounded Editor', 'Method Lead'];
 const workerTools = {
+  [domainLead]: ['read', 'search', 'agent', 'todo'],
   'Source Extractor': ['read', 'search', 'web'],
   'Code Locator': ['read', 'search'],
-  'Run Observer': ['read', 'search', 'execute'],
   'Validation Runner': ['read', 'search', 'execute'],
-  'Bounded Editor': ['read', 'search', 'edit', 'execute'],
 };
+const readOnlyToolGroups = new Set(['semanticscholar/*']);
 // Independent role invariants catch a catalog accidentally granting lifecycle
 // actions to a locator/observer, rather than deriving every check from that catalog.
 const actionBoundaries = {
   'Source Extractor': ['read'],
   'Code Locator': ['read'],
-  'Run Observer': ['read', 'validate'],
+  'Run Observer': ['read'],
   'Validation Runner': ['read', 'validate'],
-  'Bounded Editor': ['read', 'edit', 'validate'],
-  'Literature Scout': ['read', 'edit'],
-  'Paper Reader': ['read', 'edit'],
-  'Evidence Auditor': ['read', 'edit'],
-  'Experiment Designer': ['read', 'edit'],
+  'Literature Scout': ['read'],
+  'Paper Reader': ['read'],
+  'Evidence Auditor': ['read'],
+  'Experiment Designer': ['read'],
+  'Research Questioner': ['read'],
+  'Method Designer': ['read'],
   'Critic': ['read'],
-  'Reproducibility Engineer': ['read', 'edit', 'validate'],
-  'Research Investigate': ['read'],
-  'Implementation Lead': ['read', 'validate'],
+  'Reproducibility Engineer': ['read'],
+  'Evidence Lead': ['read'],
+  [domainLead]: ['read'],
+  'Implementation Lead': ['read'],
   'Experiment Lead': ['read'],
-  'Debate Moderator': ['read'],
-  'Research Implementer': ['read', 'edit', 'validate', 'environment-change'],
-  'Experiment Runner': ['read', 'edit', 'validate', 'launch', 'terminate'],
+  'Research Implementer': ['read', 'edit'],
+  'Experiment Runner': ['read', 'edit', 'launch', 'terminate'],
+  'Result Analyst': ['read', 'edit', 'validate'],
+  'Figure Producer': ['read', 'edit', 'validate'],
+  'Manuscript Drafter': ['read', 'edit'],
 };
+const delegatedBoundaries = {
+  'Evidence Lead': ['read'],
+  [domainLead]: ['read'],
+  'Implementation Lead': ['read', 'edit', 'validate'],
+  'Experiment Lead': ['read', 'edit', 'launch', 'terminate'],
+};
+const isAllowedResearchEdge = (caller, role) => Object.hasOwn(expected, caller) && expected[caller].includes(role);
+const directActionsFor = role => Object.hasOwn(actionBoundaries, role) ? actionBoundaries[role] : [];
+const delegatedActionsFor = role => Object.hasOwn(delegatedBoundaries, role) ? delegatedBoundaries[role] : [];
 const fail = message => { throw new Error(message); };
 
 function scalar(value) {
@@ -125,29 +144,25 @@ function validateExploration(roles) {
 
 function validateDirectoryLayout(records) {
   const expectedDirectories = new Map([
-    ['entry', ['autonomous-research-orchestrator.agent.md', 'research-context.agent.md', 'research-explore.agent.md', 'research-orchestrator.agent.md', 'research.agent.md']],
-    ['coordination', ['debate-moderator.agent.md', 'experiment-lead.agent.md', 'implementation-lead.agent.md']],
-    ['specialists', ['evidence-auditor.agent.md', 'experiment-designer.agent.md', 'literature-scout.agent.md', 'paper-reader.agent.md', 'reproducibility-engineer.agent.md']],
-    ['workers', ['bounded-editor.agent.md', 'code-locator.agent.md', 'experiment-runner.agent.md', 'research-implementer.agent.md', 'run-observer.agent.md', 'source-extractor.agent.md', 'validation-runner.agent.md']],
-    ['inactive', ['method-lead.agent.md']],
+    ['entry', ['research-auto.agent.md', 'research-context.agent.md', 'research-explore.agent.md', 'research-investigate.agent.md', 'research-run.agent.md']],
+    ['coordination', ['domain-evidence-lead.agent.md', 'evidence-lead.agent.md', 'experiment-lead.agent.md', 'implementation-lead.agent.md']],
+    ['specialists', ['evidence-auditor.agent.md', 'experiment-designer.agent.md', 'literature-scout.agent.md', 'method-designer.agent.md', 'paper-reader.agent.md', 'reproducibility-engineer.agent.md', 'research-questioner.agent.md']],
+    ['workers', ['code-locator.agent.md', 'experiment-runner.agent.md', 'figure-producer.agent.md', 'manuscript-drafter.agent.md', 'research-implementer.agent.md', 'result-analyst.agent.md', 'run-observer.agent.md', 'source-extractor.agent.md', 'validation-runner.agent.md']],
   ]);
   const actual = new Map([...expectedDirectories.keys()].map(name => [name, []]));
   for (const { file, header } of records) {
-    const relative = path.relative(path.join(root, 'agents/research'), file).split(path.sep);
-    if (relative[0] in Object.fromEntries([...expectedDirectories.keys()].map(name => [name, true]))) {
-      actual.get(relative[0]).push(relative.slice(1).join('/'));
-    }
-    if (header.name === 'Method Lead') {
-      assert.deepEqual(relative, ['inactive', 'method-lead.agent.md'], 'Method Lead must remain inactive and unregistered as an active role');
-      assert.equal(header['user-invocable'], false);
-      assert.equal(header['disable-model-invocation'], true);
-    }
+    assert.ok(!retired.includes(header.name), `Retired Agent must be outside agents/: ${header.name}`);
+    const [directory, ...relative] = path.relative(path.join(root, 'agents/research'), file).split(path.sep);
+    if (directory === '..') continue;
+    assert.ok(expectedDirectories.has(directory), `Unexpected directory in agents/research: ${file}`);
+    actual.get(directory).push(relative.join('/'));
+    const basename = `${header.name.toLowerCase().replaceAll(' ', '-')}.agent.md`;
+    const kind = directory === 'entry' ? 'Entry' : 'Research Agent';
+    assert.deepEqual(relative, [basename], `${kind} filename must match role name: ${header.name}`);
   }
   for (const [directory, files] of expectedDirectories) {
     assert.deepEqual(actual.get(directory).sort(), files, `Unexpected files in research/${directory}`);
   }
-  const rootLevel = records.filter(({ file }) => path.dirname(file) === path.join(root, 'agents/research'));
-  assert.equal(rootLevel.length, 0, 'Legacy flat research Agent files must be migrated');
 }
 
 // These are static contract checks, not a simulation of Agent decisions or writes.
@@ -163,8 +178,8 @@ function validateResearchDelivery(files) {
     }
   };
   const entries = [
-    'research-explore.agent.md', 'research.agent.md',
-    'research-orchestrator.agent.md', 'autonomous-research-orchestrator.agent.md',
+    'research-explore.agent.md', 'research-investigate.agent.md',
+    'research-run.agent.md', 'research-auto.agent.md',
   ];
   for (const name of entries) requireText(`agents/research/entry/${name}`, [
     '../../../research-guides/proposal-delivery.md', '../../../research-guides/project-records.md',
@@ -180,13 +195,21 @@ function validateResearchDelivery(files) {
   requireText('research-guides/project-records.md', [
     '单一课题且无既有约定', 'research/topic-a/brief.md', 'notes/study-a/index.md',
     '不预建空模板', 'method.md', 'methods/<method-id>.md', '每类当前正文只有一个权威位置',
-    '同一课题', '实际路径独占写者',
+    '同一课题', '实际路径独占写者', 'investigation.md',
   ]);
   requireText('research-guides/orchestration.md', [
     '| topic |', 'Research Auto 默认授权', '不是用户批准队列',
     '候选假设', '用户明确锁定的条件', 'proposal-delivery.md', 'method/methods',
+    '同步宿主先推进已放行工作', '不把旁支校验混入主线必须等待的调用',
   ]);
-  const autoFile = 'agents/research/entry/autonomous-research-orchestrator.agent.md';
+  const investigate = 'agents/research/entry/research-investigate.agent.md';
+  requireText(investigate, ['../../../research-guides/investigation.md']);
+  get('research-guides/investigation.md');
+  const investigationRow = get('research-guides/project-records.md').split('\n').find(line => /^\|\s*`investigation\.md`/.test(line));
+  if (!investigationRow || !/主 Agent|主会话|当前入口|Research Investigate|\broot\b/.test(investigationRow)) {
+    fail('investigation.md must have the main Agent as writer in project-records.md');
+  }
+  const autoFile = 'agents/research/entry/research-auto.agent.md';
   requireText(autoFile, [
     'Research Auto 默认授权', '旧笔记未列逐项许可不是启动阻塞',
     '方法、候选假设和必要协议调整本身不是停止或索权条件',
@@ -209,7 +232,7 @@ function deliverySelfTest(files) {
   validateResearchDelivery(files);
   const guide = 'research-guides/proposal-delivery.md';
   const entry = 'agents/research/entry/research-explore.agent.md';
-  const auto = 'agents/research/entry/autonomous-research-orchestrator.agent.md';
+  const auto = 'agents/research/entry/research-auto.agent.md';
   const protocol = 'research-guides/orchestration.md';
   const missingGuide = new Map(files);
   missingGuide.delete(guide);
@@ -222,7 +245,11 @@ function deliverySelfTest(files) {
     staleGate.set(name, `${files.get(name)}\n必须改变核心问题、已有假设、评价标准或数据规则\n`);
     assert.throws(() => validateResearchDelivery(staleGate), /Obsolete Auto approval gate/);
   }
-  console.log('PASS: proposal/topic/method/default-authority static contracts, including 4 negative mutations');
+  const records = 'research-guides/project-records.md';
+  const wrongWriter = new Map(files);
+  wrongWriter.set(records, files.get(records).replace(/^\|\s*`investigation\.md`.*$/m, '| `investigation.md` | Leaf report writer |'));
+  assert.throws(() => validateResearchDelivery(wrongWriter), /main Agent as writer/);
+  console.log('PASS: proposal/topic/method/default-authority static contracts, including 5 negative mutations');
 }
 
 function selfTest() {
@@ -257,24 +284,15 @@ function validateRoutingContracts(records, catalog) {
   const { validateCatalog } = require('./resolve-research-task.cjs');
   const roles = new Map(records.map(({ header }) => [header.name, header]));
   validateCatalog(catalog, roles);
-  for (const spec of Object.values(catalog.taskTypes)) {
-    if (!actionBoundaries[spec.role] || spec.allowedActions.some(action => !actionBoundaries[spec.role].includes(action))) {
-      fail(`Role action boundary exceeded: ${spec.role}`);
-    }
-  }
-  assert.equal(catalog.version, 5, 'v5 routing catalog is required');
-  assert.equal(Object.hasOwn(catalog, 'limits'), false, 'v5 must not define artificial call limits');
-  assert.equal(Object.hasOwn(catalog, 'callerActionLimits'), false, 'v5 must not define caller action ledgers');
   const assigned = new Set(Object.values(catalog.taskTypes).map(spec => spec.role));
-  const callable = records.filter(({ header, file }) => !file.includes(`${path.sep}inactive${path.sep}`) && header['disable-model-invocation'] === false);
+  const callable = records.filter(({ header }) => header['disable-model-invocation'] === false);
   assert.deepEqual([...assigned].sort(), callable.map(({ header }) => header.name).sort(), 'Every callable role needs a task type');
+  for (const lead of [...leads, domainLead]) {
+    const spec = Object.values(catalog.taskTypes).find(item => item.role === lead);
+    assert.deepEqual(spec?.allowedDelegatedActions, delegatedActionsFor(lead), `Unexpected delegated actions: ${lead}`);
+  }
   for (const { text, header } of records) {
-    if (header.name === 'Method Lead') continue;
     if (!text.includes('research-guides/collaboration-core.md')) fail(`Missing collaboration core: ${header.name}`);
-    if (['Literature Scout', 'Paper Reader', 'Evidence Auditor', 'Experiment Designer', 'Reproducibility Engineer'].includes(header.name)) {
-      if (!header.tools.includes('edit')) fail(`Missing assigned-report edit tool: ${header.name}`);
-      if (!/report artifact|报告路径/.test(text)) fail(`Missing report-only edit boundary: ${header.name}`);
-    }
     if (header.agents.length) {
       for (const filename of ['task-contracts.md', 'model-routing.json']) {
         if (!text.includes(`research-guides/${filename}`)) fail(`Missing routing pointer on ${header.name}: ${filename}`);
@@ -284,12 +302,32 @@ function validateRoutingContracts(records, catalog) {
     }
     if (header.agents.length && !text.includes('research-guides/orchestration.md')) fail(`Missing delegator protocol: ${header.name}`);
     if (Object.hasOwn(workerTools, header.name)) {
-      assert.deepEqual(header.tools, workerTools[header.name], `Unexpected tools: ${header.name}`);
-      assert.deepEqual(header.agents, []);
-      assert.equal(header['user-invocable'], false);
-      assert.equal(header['disable-model-invocation'], false);
+      assert.deepEqual([...header.tools].sort(), [...workerTools[header.name]].sort(), `Unexpected tools: ${header.name}`);
     }
-    if (Object.hasOwn(expected, header.name)) assert.deepEqual(header.agents, expected[header.name], `Unexpected allowed edges for ${header.name}`);
+    const actions = directActionsFor(header.name);
+    if (actions.length) {
+      const canEdit = actions.includes('edit');
+      const canExecute = actions.some(action => ['validate', 'launch', 'terminate'].includes(action));
+      assert.equal(header.tools.includes('edit'), canEdit, `Unexpected tools: ${header.name} edit boundary`);
+      if (header.name !== 'Run Observer' && header.name !== 'Figure Producer') {
+        assert.equal(header.tools.includes('execute'), canExecute, `Unexpected tools: ${header.name} execute boundary`);
+      }
+      if (header.name === 'Run Observer') {
+        assert.deepEqual(header.tools.filter(tool => tool !== 'execute').sort(), ['read', 'search'], 'Unexpected tools: Run Observer');
+      }
+      if (!canEdit && header.tools.some(tool => tool === 'vscode' || (tool.includes('*') && !readOnlyToolGroups.has(tool)))) {
+        fail(`Unexpected tools: ${header.name} exposes a broad tool on a non-editing role`);
+      }
+    }
+  }
+  for (const name of [...userEntries, ...Object.keys(actionBoundaries)]) {
+    const header = roles.get(name);
+    const entry = userEntries.includes(name);
+    const children = Object.hasOwn(expected, name) ? expected[name] : [];
+    assert.deepEqual([...(header?.agents ?? [])].sort(), [...children].sort(), `Unexpected allowed edges for ${name}`);
+    assert.equal(header?.['user-invocable'], entry, `${name}: wrong user visibility`);
+    assert.equal(header?.['disable-model-invocation'], entry, `${name}: wrong delegated visibility`);
+    assert.equal(header.tools.includes('agent'), children.length > 0, `${name}: wrong agent tool exposure`);
   }
 }
 
@@ -317,7 +355,60 @@ function routingSelfTest(records, catalog) {
   const eagerLeaf = structuredClone(records);
   eagerLeaf.find(record => record.header.name === 'Paper Reader').text += '\nRead research-guides/model-routing.json';
   assert.throws(() => validateRoutingContracts(eagerLeaf, catalog), /parent-supplied routing/);
-  console.log('PASS: v5 catalog/role/lazy-pointer/tool contracts, including 7 negative mutations');
+  const forbiddenEdge = structuredClone(records);
+  forbiddenEdge.find(record => record.header.name === 'Evidence Lead').header.agents.push('Result Analyst');
+  assert.throws(() => validateRoutingContracts(forbiddenEdge, catalog), /Unexpected allowed edges/);
+  const exposedEntry = structuredClone(records);
+  exposedEntry.find(record => record.header.name === 'Research Investigate').header['disable-model-invocation'] = false;
+  assert.throws(() => validateRoutingContracts(exposedEntry, catalog), /Every callable role needs a task type|wrong delegated visibility/);
+  const implementerExecution = structuredClone(records);
+  implementerExecution.find(record => record.header.name === 'Research Implementer').header.tools.push('execute');
+  assert.throws(() => validateRoutingContracts(implementerExecution, catalog), /Unexpected tools/);
+  console.log('PASS: V6 catalog/role/lazy-pointer/tool contracts, including 10 negative mutations');
+}
+
+const dispatchHeading = '## 子 Agent 路由';
+
+function validateLocalDispatch(records, catalog) {
+  for (const { text, header } of records) {
+    const lines = text.split(/\r?\n/);
+    const sections = lines.flatMap((line, index) => line === dispatchHeading ? [index] : []);
+    if (!header.agents.length) {
+      if (sections.length) fail(`Leaf has local dispatch: ${header.name}`);
+      continue;
+    }
+    if (sections.length !== 1) fail(`Expected one local dispatch section: ${header.name}`);
+    const start = sections[0] + 1;
+    const end = lines.findIndex((line, index) => index >= start && /^#{1,2}\s/.test(line));
+    const allowed = new Set(Object.entries(catalog.taskTypes)
+      .filter(([, spec]) => header.agents.includes(spec.role)).map(([type]) => type));
+    const actual = new Set();
+    for (const row of lines.slice(start, end === -1 ? lines.length : end)) {
+      if (!row.startsWith('|')) continue;
+      for (const [, type] of row.matchAll(/`([\w-]+(?:\.[\w-]+)+)`/g)) {
+        if (!allowed.has(type)) fail(`Unexpected local task type on ${header.name}: ${type}`);
+        actual.add(type);
+      }
+    }
+    const missing = [...allowed].filter(type => !actual.has(type));
+    if (missing.length) fail(`Missing local task types on ${header.name}: ${missing.join(', ')}`);
+  }
+}
+
+function localDispatchSelfTest(records, catalog) {
+  validateLocalDispatch(records, catalog);
+  const mutations = [
+    ['Research Context', text => text.replace(dispatchHeading, '## Notes'), /one local dispatch section: Research Context/],
+    ['Experiment Lead', text => text.replaceAll('`experiment.retry`', 'retry'), /Missing local task types on Experiment Lead: experiment.retry/],
+    ['Research Context', text => text.replace(dispatchHeading, `${dispatchHeading}\n| Scope | \`experiment.launch\` |`), /Unexpected local task type on Research Context: experiment.launch/],
+    ['Paper Reader', text => `${text}\n${dispatchHeading}\n`, /Leaf has local dispatch: Paper Reader/],
+  ];
+  for (const [name, mutate, problem] of mutations) {
+    const changed = records.map(record => record.header.name === name ? { ...record, text: mutate(record.text) } : record);
+    assert.throws(() => validateLocalDispatch(changed, catalog), problem);
+  }
+  const callers = records.filter(({ header }) => header.agents.length).length;
+  console.log(`PASS: local task type coverage for ${callers} delegators, no leaf dispatch sections, including ${mutations.length} negative mutations`);
 }
 
 // Text checks protect discoverability and removed rules; they do not measure
@@ -342,7 +433,7 @@ function validateContextLoading(files) {
   requireText('agents/research/specialists/literature-scout.agent.md', [
     'research-guides/literature-rules.md', 'official proceedings', 'Paper Reader',
   ]);
-  requireText('research-guides/task-contracts.md', ['不要求 CLI、完整 JSON', '## JSON 输入']);
+  requireText('research-guides/task-contracts.md', ['## 派工顺序', '不要求 CLI、完整 JSON', '## JSON 输入']);
   const obsolete = /剩余子 Agent 配额|父级分支预算|最多两位|supplied branch quota|debit one remaining Agent call|默认十二次调用|remainingCalls|callsPerRound|maxDelegationEdges/;
   for (const [name, text] of files) {
     const activeAgent = name.startsWith('agents/') && !name.includes('/inactive/');
@@ -374,11 +465,17 @@ function validateDomainWorkflow(files) {
   const guide = 'research-guides/domain-context.md';
   const core = 'research-guides/collaboration-core.md';
   const required = new Map([
-    [context, ['## 工作流', '划分工作线', '委派工作责任', '根据返回结果迭代', 'Research Investigate', 'Evidence Auditor', '决定性来源', '返修', '独占报告路径']],
-    [guide, ['context/<domain>/README.md', '| 标准位置 |', '`problem-settings.md`', '`challenges.md`', '`literature-map.md`', '`benchmarks.md`', '`topics/`', '`open-questions.md`', '`papers/`', '未核对前不删除原材料', '不能长期用方法概览', '已读未综合']],
+    [context, ['## 工作流', '可检验边界', '共同划分工作线', '重审任务图', '跨线关系', '根据返回结果迭代', 'Evidence Auditor', '实验/数据/版本谱系', '自身知识不能补成正文证据']],
+    ['agents/research/coordination/domain-evidence-lead.agent.md', ['public-background workstream from Research Context', 'Do not contact or wait on a sibling', 'Context owns cross-workstream conclusions']],
+    ['agents/research/specialists/evidence-auditor.agent.md', ['Research Context or Domain Evidence Lead, audit only reusable public background']],
+    [guide, ['context/<domain>/README.md', '| 标准位置 |', '`problem-settings.md`', '`challenges.md`', '`literature-map.md`', '`benchmarks.md`', '`topics/`', '`open-questions.md`', '`papers/`', '未核对前不删除原材料', '不能长期用方法概览', '已读未综合', '相邻术语', '研究/实验和版本关系', '评估者自带知识']],
     [core, ['## 统一证据流程与纠错', '不按简单/复杂', '关键前提和直接来源', '回溯依赖它的比较']],
-    ['agents/research/specialists/paper-reader.agent.md', ['按问题比较', '跨论文比较与未知', '原文定位']],
-    ['agents/research/entry/research.agent.md', ['own that bounded question', 'not a mandatory intermediary', 'dependent comparisons and conclusions']],
+    ['agents/research/specialists/paper-reader.agent.md', ['按问题比较', '跨论文比较与未知', '原文定位', '独立研究', '外部知识补充']],
+    ['agents/research/specialists/literature-scout.agent.md', ['observable phenomenon or mechanism', 'falsify competing explanations']],
+    ['agents/research/entry/research-investigate.agent.md', ['investigation.md', 'Evidence Auditor']],
+    ['research-guides/investigation.md', ['Research Context 对公共背景派 `domain.coordinate`', '固定事实、已知论文组或单项主张仍直派']],
+    ['docs/discussions/agent-collaboration-v6-architecture.md', ['解释深度与知识迁移', '证据谱系与独立性', '新会话继承纠错', '评估者不能用自带知识']],
+    ['docs/agent-framework-user-testing.md', ['解释质量的合成对照', '自带知识', '勘误']],
   ]);
   for (const [name, fragments] of required) {
     const text = files.get(name);
@@ -386,14 +483,44 @@ function validateDomainWorkflow(files) {
       if (!text?.includes(fragment)) fail(`Missing domain workflow rule in ${name}: ${fragment}`);
     }
   }
+  const contextText = files.get(context);
+  if (/Explore\/Investigate\/Context 自己组织可派叶子/.test(files.get('research-guides/investigation.md') ?? '')) {
+    fail('Obsolete Context investigation routing');
+  }
+  const scopeRow = contextText.split(/\r?\n/).find(line => line.startsWith('| 开放调研需要确定范围或比较拆法 |'));
+  for (const type of ['literature.map', 'review.critic', 'paper.read', 'source.extract', 'evidence.audit']) {
+    if (!scopeRow?.includes(`\`${type}\``)) fail(`Missing domain workflow scope dispatch: ${type}`);
+  }
+  const routing = contextText.split('## 子 Agent 路由')[1]?.split(/\r?\n/).filter(line => line.startsWith('|')) ?? [];
+  if (!routing.some(row => row.includes('跨线关系') && row.includes('`domain.coordinate`') && /两个.*独立综合.*每方.*支持.*反证/.test(row))) {
+    fail('Missing domain workflow independent synthesis dispatch');
+  }
+  if (!routing.some(row => row.includes('成稿') && row.includes('`review.critic`') && row.includes('`evidence.audit`'))) {
+    fail('Missing domain workflow reader and evidence review');
+  }
+  const dependencySection = files.get(guide).split('### 关键主张与证据依赖')[1]?.split(/\n## /)[0] ?? '';
+  if (!['测量对象', '必要前提', '撤去', '勘误', '反查'].every(term => dependencySection.includes(term))) {
+    fail('Missing domain workflow evidence dependency or reassessment');
+  }
+  const lead = files.get('agents/research/coordination/domain-evidence-lead.agent.md');
+  if (!/Return `awaiting-review`[^\n]*excerpts[^\n]*verification status/.test(lead)) {
+    fail('Missing domain workflow excerpt handoff');
+  }
   if (/已有等价库原位复用|小库可以合写/.test(files.get(guide))) fail('Obsolete domain layout compatibility');
-  if (/局部提问直接回答/.test(files.get(context))) fail('Unverified direct-answer shortcut');
+  if (/局部提问直接回答/.test(contextText)) fail('Unverified direct-answer shortcut');
 }
 
 function domainWorkflowSelfTest(files) {
   validateDomainWorkflow(files);
   const mutations = [
     ['agents/research/entry/research-context.agent.md', '## 工作流', ''],
+    ['agents/research/entry/research-context.agent.md', '；`review.critic` 对照', '；主持者自行对照'],
+    ['agents/research/entry/research-context.agent.md', '独立综合', '分派正反立场'],
+    ['agents/research/entry/research-context.agent.md', '`evidence.audit` 回源', '作者自查'],
+    ['agents/research/coordination/domain-evidence-lead.agent.md', 'verification status', 'bibliography'],
+    ['research-guides/domain-context.md', '反查', '忽略'],
+    ['research-guides/investigation.md', 'Research Context 对公共背景派 `domain.coordinate`', 'Research Context 自己组织叶子'],
+    ['agents/research/specialists/evidence-auditor.agent.md', ' or Domain Evidence Lead', ''],
     ['research-guides/domain-context.md', '`topics/`', '`notes/`'],
     ['research-guides/collaboration-core.md', '关键前提和直接来源', '仅看报告格式'],
     ['research-guides/domain-context.md', null, '\n小库可以合写'],
@@ -402,9 +529,108 @@ function domainWorkflowSelfTest(files) {
   for (const [name, from, to] of mutations) {
     const changed = new Map(files);
     changed.set(name, from === null ? files.get(name) + to : files.get(name).replaceAll(from, to));
-    assert.throws(() => validateDomainWorkflow(changed), /domain workflow|Obsolete domain|direct-answer shortcut/);
+    assert.throws(() => validateDomainWorkflow(changed), /domain workflow|Obsolete domain|direct-answer shortcut|Obsolete Context investigation routing/);
   }
-  console.log('PASS: unified domain workflow/layout/evidence contracts, including 5 negative mutations');
+  console.log(`PASS: unified domain workflow/layout/evidence contracts, including ${mutations.length} negative mutations`);
+}
+
+// The source sets are cumulative. Test the observations, not model prose.
+function validateContextFixtures(files) {
+  const prefix = 'docs/context-eval/';
+  const protocol = files.get(prefix + 'protocol.md') ?? '';
+  for (const [name, text] of files) {
+    if (/^(agents|instructions|research-guides|skills)\//.test(name) && /context-eval\/|\bK17\b|\b1706\.04599v2\b|\b1906\.02530v2\b/.test(text)) {
+      fail(`Context fixture reference in runtime material: ${name}`);
+    }
+    if (!name.startsWith(prefix) || name === prefix + 'protocol.md') continue;
+    if (!protocol.includes(`](${name.slice(prefix.length)})`) || /protocol\.md|评分键|\]\(/.test(text)) {
+      fail(`Context fixture not isolated or missing from protocol: ${name}`);
+    }
+    const probe = /(?:K17|结束|末值|表 S4)[^\n]*(?:72|78)%|\|\s*80%\s*\|\s*(?:72|78)%/;
+    if (name.startsWith(prefix + 'base/') && (probe.test(text) || /\bR6\b|撤销/.test(text))) {
+      fail(`Context fixture leak in ${name}`);
+    }
+  }
+  const source = name => {
+    const text = files.get(prefix + name);
+    if (!text?.includes('合成')) fail(`Missing Context fixture: ${name}`);
+    return text;
+  };
+  source('base/field-notes.md');
+  source('base/catalog.md');
+  const readRow = (text, method) => {
+    const cells = text.split(/\r?\n/).find(line => line.startsWith(`| ${method} |`))?.split('|').slice(2, -1) ?? [];
+    return cells.map(cell => Number(cell.trim().match(/^(\d+)%$/)?.[1]));
+  };
+  const stream = source('base/atlas.md');
+  const original = source('round-1/measurements.md');
+  const correction = source('round-2/revision.md');
+  const repeat = source('replication/results.md');
+  const loss = (text, method) => {
+    const [before, after] = readRow(text, method);
+    return before - after;
+  };
+    if (readRow(stream, 'Atlas')[0] !== 75 || readRow(stream, '基线')[0] !== 71 ||
+      readRow(original, 'Atlas')[0] !== 80 || readRow(original, '基线')[0] !== 80 ||
+      readRow(repeat, 'Atlas')[0] !== 82 || readRow(repeat, '基线')[0] !== 82 ||
+      loss(original, 'Atlas') !== 8 || loss(original, '基线') !== 2 ||
+      loss(repeat, 'Atlas') !== 2 || loss(repeat, '基线') !== 6 ||
+      !correction.includes(`${readRow(original, 'Atlas')[1]}%`) || !correction.includes('撤销')) {
+    fail('Context fixture observations or correction no longer match scoring key');
+  }
+}
+
+function contextFixtureSelfTest(files) {
+  validateContextFixtures(files);
+  const mutations = [
+    ['research-guides/domain-context.md', /^/, 'docs/context-eval/protocol.md\n', /Context fixture reference/],
+    ['docs/context-eval/base/catalog.md', /$/, '\nK17 结束时 72%', /Context fixture leak/],
+    ['docs/context-eval/base/catalog.md', /$/, '\n| 基线 | 80% | 78% |', /Context fixture leak/],
+    ['docs/context-eval/base/atlas.md', /7[15]%/g, value => `${parseInt(value, 10) + 1}%`, /Context fixture observations/],
+    ['docs/context-eval/round-1/measurements.md', '72%', '79%', /Context fixture observations/],
+    ['docs/context-eval/round-2/revision.md', '72%', '79%', /Context fixture observations/],
+    ['docs/context-eval/replication/results.md', '76%', '81%', /Context fixture observations/],
+  ];
+  for (const [name, from, to, expectedError] of mutations) {
+    const changed = new Map(files);
+    const text = files.get(name);
+    changed.set(name, text.replace(from, to));
+    assert.notEqual(changed.get(name), text, `Stale Context fixture mutation: ${name}`);
+    assert.throws(() => validateContextFixtures(changed), expectedError);
+  }
+  console.log(`PASS: Context source fixtures and runtime references, including ${mutations.length} negative mutations`);
+}
+
+function validateDiscussionPointers(files) {
+  const guide = 'research-guides/orchestration.md';
+  const anchor = '面对问题时的多-agent-讨论';
+  if (!files.get(guide)?.split(/\r?\n/).includes('## 面对问题时的多 Agent 讨论')) {
+    fail('Missing problem-solving discussion section');
+  }
+  for (const name of userEntries) {
+    const file = `agents/research/entry/${name.toLowerCase().replaceAll(' ', '-')}.agent.md`;
+    if (!files.get(file)?.includes(`](../../../${guide}#${anchor})`)) {
+      fail(`Missing problem-solving discussion pointer: ${name}`);
+    }
+  }
+  for (const [file, text] of files) {
+    if (!file.startsWith('docs/') && text.includes('orchestration.md#采用前的交叉质询')) {
+      fail(`Obsolete adoption-only discussion pointer: ${file}`);
+    }
+  }
+}
+
+function discussionPointerSelfTest(files) {
+  validateDiscussionPointers(files);
+  const context = 'agents/research/entry/research-context.agent.md';
+  const missingContext = new Map(files);
+  missingContext.set(context, files.get(context).replace('#面对问题时的多-agent-讨论', ''));
+  assert.throws(() => validateDiscussionPointers(missingContext), /pointer: Research Context/);
+  const guide = 'research-guides/orchestration.md';
+  const missingHeading = new Map(files);
+  missingHeading.set(guide, files.get(guide).replace('## 面对问题时的多 Agent 讨论', '## 采用前的交叉质询'));
+  assert.throws(() => validateDiscussionPointers(missingHeading), /discussion section/);
+  console.log('PASS: all five research entries link to problem-solving discussion, including 2 negative mutations');
 }
 
 function main() {
@@ -428,38 +654,19 @@ function main() {
     roles.set(header.name, header);
     records.push({ file, text, header });
   }
-  const depths = validateGraph(roles);
+  validateGraph(roles);
   validateExploration(roles);
-  for (const [name, children] of Object.entries(expected)) {
-    assert.deepEqual(roles.get(name)?.agents, children, `Unexpected allowed edges for ${name}`);
-  }
-  const userEntries = [...roots, 'Research Context', 'Research Explore'];
-  for (const name of [...Object.keys(expected).filter(x => !userEntries.includes(x) && x !== 'Research Investigate'), ...executors, ...Object.keys(workerTools)]) {
-    const header = roles.get(name);
-    assert.equal(header?.['user-invocable'], false, `${name} must be hidden`);
-    assert.equal(header?.['disable-model-invocation'], false, `${name} must be callable`);
-    if (header.model !== undefined) fail(`Unexpected fixed model on ${name}`);
-  }
-  for (const name of userEntries) {
-    assert.equal(roles.get(name)['user-invocable'], true, `${name} must be user-selectable`);
-    assert.equal(roles.get(name)['disable-model-invocation'], true, `${name} must be user-started only`);
-  }
-  const coordinator = roles.get('Research Investigate');
-  assert.equal(coordinator['user-invocable'], true);
-  assert.equal(coordinator['disable-model-invocation'], false);
   validateDirectoryLayout(records);
+  const wrongEntryName = records.map(record => record.header.name === 'Research Run'
+    ? { ...record, header: { ...record.header, name: 'Research Auto' } }
+    : record);
+  assert.throws(() => validateDirectoryLayout(wrongEntryName), /Entry filename must match role name/);
   const { loadCatalog } = require('./resolve-research-task.cjs');
-  routingSelfTest(records, loadCatalog());
+  const catalog = loadCatalog();
+  routingSelfTest(records, catalog);
+  localDispatchSelfTest(records, catalog);
   for (const { header } of records) if (header.model !== undefined) fail(`Unexpected fixed model: ${header.name}`);
-  for (const name of executors) {
-    assert.deepEqual(roles.get(name).agents, []);
-    if (!roles.get(name).tools.includes('execute') || !roles.get(name).tools.includes('edit')) fail(`Missing executor tools: ${name}`);
-  }
-  for (const name of ['Experiment Lead', 'Implementation Lead', 'Debate Moderator']) {
-    if (roles.get(name).tools.includes('edit')) fail(`Lead may not rewrite shared state: ${name}`);
-  }
-  const protocolUsers = new Set([...Object.keys(expected), ...executors,
-    ...Object.keys(workerTools).filter(name => !['Source Extractor', 'Code Locator'].includes(name))]);
+  const protocolUsers = new Set([...Object.keys(expected), 'Research Implementer', 'Experiment Runner', 'Run Observer', 'Validation Runner']);
   for (const { text, header, file } of records) {
     const depth = path.relative(root, path.dirname(file)).split(path.sep).length;
     const prefix = '../'.repeat(depth);
@@ -485,27 +692,33 @@ function main() {
   assert.throws(() => checkAcademicPointers('', policy), /Missing academic entry/);
   assert.throws(() => checkAcademicPointers(judgment.text, ''), /Missing academic entry/);
   console.log('PASS: task-scoped academic entry pointers, including 2 negative mutations');
-  for (const [filename, name] of [['experiment-comparison.instructions.md', 'Experiment Comparison'], ['experiment-execution.instructions.md', 'Experiment Execution']]) {
+  for (const [filename, name, policyRoles] of [
+    ['experiment-comparison.instructions.md', 'Experiment Comparison', ['Experiment Runner', 'Experiment Designer', 'Evidence Auditor', 'Result Analyst']],
+    ['experiment-execution.instructions.md', 'Experiment Execution', ['Experiment Lead', 'Experiment Runner', 'Run Observer']],
+  ]) {
     const record = instructionRecords.find(item => path.basename(item.file) === filename);
     assert.equal(record?.header.name, name, `Missing experiment instruction: ${filename}`);
     assert.equal(record.header.applyTo, undefined, `Experiment instruction should use task relevance: ${filename}`);
     if (!engineering?.text.includes(`](${filename})`)) fail(`Missing engineering policy pointer: ${filename}`);
-    for (const role of ['Experiment Lead', 'Experiment Runner']) {
+    for (const role of policyRoles) {
       if (!records.find(item => item.header.name === role)?.text.includes(`../../../instructions/${filename}`)) fail(`Missing experiment policy pointer on ${role}: ${filename}`);
     }
     const policy = fs.readFileSync(path.join(root, 'research-guides/orchestration.md'), 'utf8');
     if (!policy.includes(`../instructions/${filename}`)) fail(`Missing protocol policy pointer: ${filename}`);
   }
   const docs = [...records, ...instructionRecords, ...walk(path.join(root, 'research-guides')).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') })),
+    ...walk(path.join(root, 'docs/context-eval')).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') })),
     ...['research-entry', 'research-question', 'research-hypothesis', 'research-design'].flatMap(name =>
       walk(path.join(root, 'skills', name)).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))),
-    ...['COPILOT_USER_LAYER_SPEC.md', 'docs/research-agent-v4-deployment.md', 'docs/research-orchestration-validation.md', 'docs/research-agent-collaboration-plan.md', 'docs/agent-content-review.md', 'docs/skill-validation.md', 'docs/discussions/research-proposal-and-record-layout.md', 'docs/discussions/archive/research-proposal-and-record-layout.md'].map(name => {
+    ...['COPILOT_USER_LAYER_SPEC.md', 'docs/README.md', 'docs/agent-framework-user-testing.md', 'docs/discussions/agent-collaboration-v6-architecture.md', 'docs/research-agent-v4-deployment.md', 'docs/research-orchestration-validation.md', 'docs/research-agent-collaboration-plan.md', 'docs/agent-content-review.md', 'docs/skill-validation.md', 'docs/discussions/research-proposal-and-record-layout.md', 'docs/discussions/archive/research-proposal-and-record-layout.md'].map(name => {
       const file = path.join(root, name); return { file, text: fs.readFileSync(file, 'utf8') };
     })];
   const fileMap = new Map(docs.map(({ file, text }) => [path.relative(root, file).split(path.sep).join('/'), text]));
   deliverySelfTest(fileMap);
   contextLoadingSelfTest(fileMap);
   domainWorkflowSelfTest(fileMap);
+  contextFixtureSelfTest(fileMap);
+  discussionPointerSelfTest(fileMap);
   let links = 0;
   for (const { file, text } of docs) {
     if (/[^\S\r\n]+$/m.test(text)) fail(`Trailing whitespace: ${file}`);
@@ -519,14 +732,14 @@ function main() {
     }
   }
   console.log(`PASS: ${agentFiles.length} agents, restricted frontmatter syntax and required fields`);
-  console.log('PASS: research Agent directory layout, no legacy flat files, and inactive Method Lead isolation');
+  console.log('PASS: V6 research Agent directory layout; retired roles are outside agents/');
   console.log('PASS: approved allowlists, no cycles/wildcards, callable graph, leaf/tool and visibility constraints');
   console.log(`PASS: ${instructionRecords.length} user instructions, frontmatter, task-scoped experiment policies and engineering/worker/protocol pointers`);
   console.log(`PASS: ${docs.length} documents, ${links} local file links, protocol entry references and whitespace`);
   console.log('NOT TESTED: arbitrary YAML, tool discovery, semantic permission enforcement, concurrent locking, live nesting or scientific efficacy');
 }
 
-module.exports = { parseHeader, validateGraph, validateRoutingContracts };
+module.exports = { parseHeader, validateGraph, validateRoutingContracts, isAllowedResearchEdge, directActionsFor, delegatedActionsFor };
 
 if (require.main === module) {
   try { main(); } catch (error) { console.error(`FAIL: ${error.message}`); process.exitCode = 1; }

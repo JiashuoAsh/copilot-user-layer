@@ -45,7 +45,7 @@
 
 **用户决定：** 同意原推荐方案。
 
-**原问题证据：** [自主入口（历史名称）](../agents/research/entry/autonomous-research-orchestrator.agent.md)“启动检查”曾要求实施前必须取得“核心研究目标、问题和假设”；[项目记录规范](../research-guides/project-records.md)则使用“假设（如适用）”。
+**原问题证据：** [自主入口（现 Research Auto）](../agents/research/entry/research-auto.agent.md)“启动检查”曾要求实施前必须取得“核心研究目标、问题和假设”；[项目记录规范](../research-guides/project-records.md)则使用“假设（如适用）”。
 
 **触发与影响：** 用户已明确探索目标、评价条件、预算和权限，但尚无机制假设，希望先实现测量、调查现象。当前措辞可能迫使用户先补假设，或诱导 Agent 为启动而构造假设。这是文本要求不一致；该场景尚未专项运行验证。
 
@@ -83,7 +83,7 @@
 
 **用户决定与疑问：** 同意实现前放行契约；同时指出 Agent 可能不断细化边界，把本可在实现或实验中解决的问题升级为前置阻塞。
 
-**原问题证据：** [Implementation Lead](../agents/research/coordination/implementation-lead.agent.md)步骤 1 要求将方法转换成状态、接口和验收标准；[批次入口（历史名称）](../agents/research/entry/research-orchestrator.agent.md)允许简单任务直派 Implementer；[共享协议](../research-guides/orchestration.md)原先没有明确实施计划的放行记录，也没有核查结束和重开条件。
+**原问题证据：** [Implementation Lead](../agents/research/coordination/implementation-lead.agent.md)步骤 1 要求将方法转换成状态、接口和验收标准；[批次入口（现 Research Run）](../agents/research/entry/research-run.agent.md)允许简单任务直派 Implementer；[共享协议](../research-guides/orchestration.md)原先没有明确实施计划的放行记录，也没有核查结束和重开条件。
 
 **触发与影响：** 已有方法 revision、写入路径和测试指标，但方法到代码的科学条件、状态映射或可行性尚未核查，任务仍可能进入实现。文件已有计划要求；缺口是“编制计划”与“核查后放行”的责任连接，尤其是简单直派路径。
 
@@ -148,7 +148,7 @@
 
 **保护边界：** 只讨论、设计或查询状态不触发执行授权。默认授权限于目标项目与隔离环境；不改系统/共享环境，不覆盖未提交用户改动、原始数据、检查点或旧证据，不停止健康任务腾资源，不处理他人进程。GPU 遵循用户既有预留规则。新增付费资源、外部发布、提交推送、破坏性删除/覆盖及越出项目范围的操作仍需授权。用户明确给出的上限优先。
 
-**修改位置：** [自主入口（历史名称）](../agents/research/entry/autonomous-research-orchestrator.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)。
+**修改位置：** [自主入口（现 Research Auto）](../agents/research/entry/research-auto.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)。
 
 **续轮规则：** 默认每轮六次调用由 root 内部管理，综合结果后依据新证据缺口自行组织下一轮；用户设定的总调用、费用、时间和资源限制跨轮累计，不得重置绕过。
 
@@ -164,7 +164,7 @@
 
 **运行时边界：** 持续是当前 Agent 会话能够继续时的行为要求，不代表跨窗口常驻守护或自动唤醒。长实验按执行规范独立运行并留下可恢复身份；停止 Agent 的迭代不默认终止健康外部实验。
 
-**修改位置：** [自主入口（历史名称）](../agents/research/entry/autonomous-research-orchestrator.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)、[用户层规格](../COPILOT_USER_LAYER_SPEC.md)。
+**修改位置：** [自主入口（现 Research Auto）](../agents/research/entry/research-auto.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)、[用户层规格](../COPILOT_USER_LAYER_SPEC.md)。
 
 **待验证场景：** 一个子目标完成后继续派发下一项有区分力的工作；一轮六次调用结束后不询问用户而自行续轮；用户要求检查时暂停新增派工并汇总；用户要求停止时不默认杀掉健康运行；当前会话无法继续时返回可恢复状态而不声称跨窗口常驻。
 

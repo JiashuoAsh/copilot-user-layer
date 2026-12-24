@@ -1,3 +1,8 @@
+# Method Lead：V5 停用候选归档
+
+本页不注册 Agent。下面保留 V5 停用候选的原定义，仅作历史记录。[Method Designer](../../../agents/research/specialists/method-designer.agent.md) 是 V6 的只读提议叶子，不继承 Method Lead 的委派或工作线职责。
+
+```yaml
 ---
 name: Method Lead
 description: "未启用候选：首版不使用 Method Lead。方法判断由 Research Investigate 负责，跨阶段接收由 Research Run 或 Research Auto 负责。"
@@ -6,8 +11,9 @@ agents: ['Literature Scout', 'Evidence Auditor', 'Experiment Designer', 'Reprodu
 user-invocable: false
 disable-model-invocation: true
 ---
+```
 
-# Method Lead（停用候选）
+## Method Lead（停用候选）
 
 本文件保留作历史候选，不属于当前首版调用图。不要自动调用本角色；方法调查与综合使用 `Research Investigate`，计划/验证和跨阶段接收由当前总负责人组织。未来只有在出现独立方法工作线接收需求并完成审阅后，才重新考虑启用。
 

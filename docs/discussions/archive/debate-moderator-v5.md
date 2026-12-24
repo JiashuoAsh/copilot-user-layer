@@ -1,3 +1,10 @@
+# Debate Moderator（V5 历史定义）
+
+此页保留旧角色的原始定义和触发条件，仅供回溯，不是 Agent 配置或现行运行规则。现行讨论由调用者按[多 Agent 讨论协议](../../../research-guides/orchestration.md#面对问题时的多-agent-讨论)组织。
+
+## 原始配置
+
+```yaml
 ---
 name: "Debate Moderator"
 description: "有界科研争议主持人：在重要决定存在有依据的实质分歧且普通核查未解决时，组织独立判断、定向质询和证据核查；不负责全局研究、源码修改或实验运行。"
@@ -12,6 +19,9 @@ agents:
 user-invocable: false
 disable-model-invocation: false
 ---
+```
+
+## 原始角色说明
 
 # Debate Moderator
 

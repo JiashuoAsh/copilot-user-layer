@@ -10,6 +10,7 @@
 - root 会话 / 最近活动时间：
 - 模式来源与范围（Auto 写“Research Auto 默认授权”，不是批准队列；其他模式记录实际范围）：
 - 本轮交付、验收和停止条件：
+- 当前关键未知、工作线与顺序（按回传更新）：
 - brief / proposal / method 或 methods 当前项 / evidence / protocol / implementation / 既有协作记录引用（按需）：
 
 ## 当前版本与决定
@@ -21,10 +22,10 @@ Q/H 指研究问题/假设，M 指方法，P 指实验协议。无预设假设�
 
 ## 任务与验收
 
-| task / parent | owner | 交付与验收 | 输入 revisions / 指纹 | blockers | 独占写入 / worktree | authority | status | validity | 证据与审阅 |
+| 交付 / 规格 revision / task 或 attempt ID | owner / parent | 要求与验收 | 实际输入 / 证据依赖 | 调度阻塞 | 独占写入 / worktree | authority | status | validity | 产物、核验证据与判断 |
 |---|---|---|---|---|---|---|---|---|---|
 
-沿用实际任务 ID、输入来源、角色和请求模型；配置未变时复用版本记录，不为普通查询创建完整台账。actualModel 只引用可核对宿主回执，不可见为未知。派工/可选结构化接口见[任务契约](../task-contracts.md)，绑定只在[集中配置](../model-routing.json)维护。只读任务不填无关执行字段，源码或运行控制保留适用 release。
+同一交付的每次派工、重试或返修单独留存尝试，用逐次唯一标识关联派工、报告和验收；规格不变也不复用该标识。记录实际输入、角色和请求模型；配置未变时复用版本记录，不为普通查询创建完整台账。actualModel 只引用可核对宿主回执，不可见为未知。派工/可选结构化接口见[任务契约](../task-contracts.md)，绑定只在[集中配置](../model-routing.json)维护。只读任务不填无关执行字段，源码或运行控制保留适用 release。
 
 status 为 ready / running / awaiting-review / complete / blocked / failed / cancelled；validity 为 current / stale。没有报告不等于没有执行，重派前检查产物和运行凭据。
 

@@ -1,5 +1,65 @@
 # 科研协作交付与验收
 
+以下条目按日期和版本记录当时证据。早期配置和运行观察不构成新版本的验收；当前状态见[用户层规格](../COPILOT_USER_LAYER_SPEC.md)。
+
+## 2026-12-24 V6 Context 证据依赖与独立综合
+
+**静态回归**：`node --test scripts/research-routing.test.cjs` 通过 19 项；`node scripts/validate-research-framework.cjs` 通过，含 12 个领域工作流和 7 个材料负例。覆盖同题独立综合、成稿阅读与回源分工、原证片段回传、依赖重评、部分泄题模式和更正读数。`git diff --check` 通过，另查未跟踪文件的可见性、空白和末尾 LF。编辑器仍将 Context 的三个既有章节链接报告为文件缺失，已核对 `orchestration.md` 与 `task-contracts.md` 中的对应标题。
+
+**维护会话演练**：按[评分规程](context-eval/protocol.md)的四种材料范围分别让独立只读子任务判读。加入 K12 同号表和 K17 置信度干扰后，四份报告分别指出缺证、Q 上反向差异、更正后 K17 无法比较、R6 提供局部支持，均保留流平均事实。另两位读者在有无子集构成前提时分别回答「不覆盖高噪声」和「无法判定」。一次无论文种子的公开检索定位了两篇校准工作，已核对原文版本、表 1 及图 2 对应论述。
+
+**未验收**：上述子任务受简报范围约束，未物理隔离或匿名投放，不能当作正式盲测。未从目标用户入口实际验证自主拆题、双专题逐级回传、独立评分、跨会话写入与纠错恢复，也未比较不同框架版本的研究质量。仍需在装载目标配置的独立环境中由用户启动 Research Context，按规程重复测试。
+
+## 2026-12-23 V6 Context 两阶段专题委派
+
+**静态验证。** `node --test scripts/research-routing.test.cjs` 通过 19 项；框架校验识别 26 个角色、9 个派工者；`git diff --check` 与新增角色的末尾换行和空白检查通过。正例覆盖 Context 的范围质询、只读专题及专题下的四种证据动作；反例覆盖跨入口误派、协调者互调、伪造白名单及直接或转授的越权动作。这些检查验证配置和结构化预检，不是宿主权限拦截。
+
+**待验收。** 未从目标 VS Code 入口启动新版 Context。用 [架构稿 §8](discussions/agent-collaboration-v6-architecture.md#8-收敛现有框架与验收) 的短查、开放调研、迟到前置证据三个场景，核对实际首派、原报告交换、一级按发现继续派工、逐级回传及最终保留来源限定。不以旧轨迹、静态校验或维护会话的 Critic 审阅证明新版已运行。未改全局设置，未执行实验。
+
+## 2026-11-21 V6 R9 角色级派工
+
+**配置与回归。** [派工索引](../research-guides/task-contracts.md#派工顺序)链接到五入口和三协调者的本地路由；叶子不派工。用已有 Node.js，在用户层根目录运行 `node --test scripts/research-routing.test.cjs`、`node scripts/validate-research-framework.cjs` 和 `git diff --check`。18 项回归、框架及差异检查通过；新增静态检查核对八张表的任务类型覆盖，并拒绝缺表、漏重试、越权启动和叶子派工四种变异。没有修改模型、白名单或授权。
+
+**桌面复核。** Critic 指出只列候选不应要求排序、缺解释不必搜论文、批次恢复时不能因回执缺失就再启动；三处已在角色定义中收紧。这次没有从新版 VS Code 入口实际运行自然语言派工；[验收案例](discussions/agent-collaboration-v6-architecture.md#8-收敛现有框架与验收)中的真实首派、续查、分支阻断和两轮讨论仍待调用轨迹核验。
+
+## 2026-11-21 V6 R8 面对问题时的讨论
+
+**配置与回归。** [讨论协议](../research-guides/orchestration.md#面对问题时的多-agent-讨论)在五个入口接通；开放问题或有实际取舍时先讨论、形成和改进选项，再给首选和改判条件。维持原权限和角色图。使用已有 Node.js，在用户层根目录执行 `node --test scripts/research-routing.test.cjs`、`node scripts/validate-research-framework.cjs` 和 `git diff --check`，以 18 项回归和所有本地检查通过为准。新增五入口指针反例检查，派工回归覆盖五个入口各自的只读组合，包括 Context 无待审主张时的提取席，以及 Run 无现成修法时的定位席；这些是配置可达性检查。
+
+**独立审阅与调用。** Critic 只读复核发现 Context 无具体主张时不能强派 Auditor、Run 不能等修法已成形才触发；已修订入口、派工表及对应回归。维护调用时宿主报旧关键档模型名不存在，也未将旧普通档名列为可用。使用同一 `ddt-gpt-pro` 渠道的 `gpt-6.2-astra` 请求 Critic、`gpt-6.2-sol` 请求 Paper Reader，均成功返回。两处精确名称已同步到[模型目录](../research-guides/model-routing.json)，经济档、全局设置和渠道未改；无独立后端回执，不据此推断成本、协议或全路径可用性。
+
+**证据边界。** 独立审阅是桌面核查，两次有效调用是命名和返回试验，没有从新版 VS Code 入口启动完整讨论。实际自动触发、两轮改进与计票行为仍须以入口调用轨迹验证。区分短查与讨论的对照见[架构稿 §8](discussions/agent-collaboration-v6-architecture.md#8-收敛现有框架与验收)。
+
+## 2026-11-20 V6 R7 三席讨论
+
+**R7 当时配置。** [协作协议](../research-guides/orchestration.md)部署了默认三席、先独立判断再交换原报告、只在符合条件的两项调查之间用严格多数排序。主 Agent 不投票，关键异议未解决不得计票或放行依赖动作。R7 的触发和计票范围已由 R8 更新；当时沿用原角色白名单和模型目录，不新增运行时。
+
+**本地回归。** 在用户层根目录使用已有 Node.js，执行 `node --test scripts/research-routing.test.cjs`、`node scripts/validate-research-framework.cjs` 和 `git diff --check`；以 18 项回归通过、框架检查和差异检查退出成功为准。新增用例读取磁盘角色图，核对各三席组合由不同的只读叶子承担、无下游委派，并拒绝 Evidence Lead 委派实验设计。这不是自然语言自动选路或计票行为测试。
+
+**实际调用。** 维护会话用 `smoke-r1` 合成材料直接调用 Research Questioner、Experiment Designer、Evidence Auditor，两轮共六次。首轮调用分别提交同版本原证，提示词未含其他报告或主持偏好；第二轮逐席提交三份原报告和故意设错的「改缓存减少遗忘」草案。`P0.protocol` 的 `revisit=false` 与 `P0.log` 的 `no old return` 共同否定了用这批材料判定旧场景遗忘的前提。主持者保留「在可比条件下，切换初段的额外下跌能否复现」作候选；后段是否收敛另问，不把一次同分当成等效。没有可计票的二选一调查项，本次未计票、未定题、未启动实验。调用未指定模型，实际模型无独立回执，不算模型档位验收。
+
+**待验收。** 维护会话的六次直接调用不证明新版 VS Code 入口已重载后自主派工，也不证明宿主强制隔离首轮上下文或拦截越权。真实入口轨迹还需覆盖 [架构稿 §8](discussions/agent-collaboration-v6-architecture.md#8-收敛现有框架与验收)的严格多数、弃权、缺回传和票数与反证冲突；当前样例只验证了原报告传递和不具备计票资格时的收束。
+
+## 2026-11-20 V6 科研角色与派工重构
+
+[V6 R6](discussions/agent-collaboration-v6-architecture.md) 已写入本机用户层。角色文件是宿主白名单，任务契约决定首派，调查指南决定续查和停止，路由配置绑定任务、动作及模型档位。旧 Debate Moderator、Bounded Editor 和 Method Lead 已移出角色目录。未新增 Agent 运行时，不修改全局模型或实验调度规则。
+
+**本地验收。** 在有 Node.js 的用户层根目录运行 `node --test scripts/research-routing.test.cjs`、`node scripts/validate-research-framework.cjs`、`git diff --check`，以全部退出成功为准。路由回归 16 项通过，框架校验覆盖 25 个角色。另逐边核对架构表与磁盘 frontmatter，74 条调用一致；确认新增角色、调查指南和归档未被 Git 忽略。用例区分只读调查与写入、仅制图与重算、首次启动与另行放行的重试，以及草稿与主稿同路径；机器检查仅验证声明和配置，不是权限沙箱。
+
+**宿主待验收。** 当前测试未从新版 VS Code 入口实际发起调用。新会话用合成材料检查两个动作即可开始：从 Run 查指定 run，应直派 Run Observer 且不启动；从 Run 委派 Evidence Lead，其应在允许范围内调 Evidence Auditor 并原路回传。进一步按架构稿的对照案例检查两轮原始回传、关键异议及独立批次不受阻断。仅出现角色名称或成功运行可选预检，都不能替代真实调用轨迹。未运行实验。
+
+## 2026-11-20 V5 研究协作重构
+
+用户已授权在 `refactor/research-agent-v4` 实施 [V5 整版重构](discussions/agent-collaboration-v5-04-execution.md)。当前为候选配置：复杂任务先定总问题、工作线和实际依赖，简单任务可直做或直派；主代理负责跨线综合，有界工作线负责人据证据自主续查。Explore 按可信背景比较候选，Context 维护中立公共背景。Run/Auto 与 Experiment Lead 只让必要校验阻塞依赖它的实验，结论核验及无关检查分别后置或省略。接续复用现有记录，以交付、规格 revision 和逐次唯一的尝试标识区分新旧返回，不新增调度器。
+
+入口文件名与角色身份对应：`research-investigate.agent.md`、`research-run.agent.md`、`research-auto.agent.md` 替换旧 basename；同一注册目录内五个入口的 frontmatter 均与基线 `af59f20` 等价。模型目录、实验执行与比较指令未变。未修改宿主注册设置、提交或发布；候选文件位于本机用户层目录，不能由此推断宿主已重新加载，也不能推断重新发现后仍运行旧文件。
+
+**已验证。** 从用户层根目录运行 `node scripts/validate-research-framework.cjs`、`node --test scripts/research-routing.test.cjs`、两个改动脚本的 `node --check` 和 `git diff --check`，结果通过；路由 **11/11 通过，0 失败、0 跳过**。框架检查覆盖 22 个 Agent、7 份指令及所列文档/链接，含入口文件名与角色名错配的反例。一次独立 Critic 审阅实际返回，发现旧预检放行 Context 执行、同规格重派身份不清晰及 Investigate 旧分波措辞；父级修正并回读。新增用例在修正前因未拒绝越权包而失败，修正后拒绝 Context 直接及转授的 `validate`，保留独占报告写权及 Run 的相关验证能力。该用例验证的是声明包预检，不是运行时权限拦截。
+
+**未覆盖。** 当前会话能调用可见的 Critic 做独立审阅，不能代替从目标 VS Code 角色选择器启动新版入口。尚未确认目标会话加载了新版文件，也未取得从宽泛问题主动派工、工作线嵌套及依证据改判、跨会话迟到返回处置和同步宿主排程的运行证据。P-007 待补的是运行证据，不是用户手动切换某个「默认版」；按现有证据只说明配置已改、静态检查通过，不作运行验收通过或科研效果声明。未做付费评测、训练或 GPU 查询，也不要求用户逐项手测。
+
+**回退。** `af59f20` 是本轮开始前的已提交基线，不是原有未提交内容的全部快照。若回退，用 Git 对照并仅还原本轮相关文件/改动：三份入口恢复原 basename，同时恢复检查器与当前导航；规则、解析器和文档按对应差异还原。保留原有用户改动、讨论原话、项目记录与活动运行，不整仓重置，不中断健康进程。
+
 ## 2026-11-19 Research Context 工作流重构
 
 将 Context 入口从以角色为主的派工表改为问题驱动的工作线流程：确定交付问题、划分可独立验收的工作线、指定负责人、根据返回结果调整调查，最后由 Context 综合核查并写入公共正文。明确边界清楚的取证/深读可直派专家；需要在发现、选材、深读和比较间持续决策的专题可整体交给 Research Investigate，由其负责该专题的计划、续查和综合。Context 保留全局综合、决定性来源核查及公共正文集成；Investigate 不设为必经层，也不强制嵌套。
@@ -75,7 +135,7 @@
 ### 实际改动
 
 - [任务契约](../research-guides/task-contracts.md#必要读取范围)补充相关目录与必读规范随包列入、目录外缺项由父级补齐、Lead 不超上游授权、读取与执行分别授权；定位包示例补齐必读路径。协作协议只增加入口与简短说明，不各角色复制规则。
-- [报告要求](../research-guides/task-contracts.md#输出验收与升级)明确先结论后依据、压缩重复过程、保留反对证据和未完成事项；自然语言满足普通报告要求，结构化仅针对真实程序消费者。
+- [报告要求](../research-guides/task-contracts.md#报告与验收)明确先结论后依据、压缩重复过程、保留反对证据和未完成事项；自然语言满足普通报告要求，结构化仅针对真实程序消费者。
 - [探针](../hooks/research-observer/observe.cjs)仅为明确原生子调用采集有限请求角色、模型和独立任务标记，不保存原始提示、命令、结果。保留显式启用、私有日志保护和 `{}` 空决策。
 - 新增[摘要 CLI](../hooks/research-observer/summarize.cjs)及回归：同会话调用 ID 配对，可选与 resolver 原输出按唯一任务 ID 比较；重复、重试、缺字段和冲突明确显示无法核对。工具事件的调用者父字段与被调子级身份分开，不猜父子树。
 - [说明](../hooks/research-observer/README.md)集中维护启用关闭、任务标记、保存预检结果、摘要命令和验证边界。无新增依赖、hash、前置拦截、全局 Hook 或模型设置；现有角色工具及路由不变。
@@ -90,7 +150,7 @@
 
 ## 2026-11-11 Research Run 早期分流与隔离观测
 
-[Research Run](../agents/research/entry/research-orchestrator.agent.md) 在主体取证前确定工作线。开放调查先预检并委派 Investigate；短事实可直查；已有具体主张的证据审计和已有综合的独立质疑分开。工具、白名单和集中模型绑定保持不变。
+[Research Run](../agents/research/entry/research-run.agent.md) 在主体取证前确定工作线。开放调查先预检并委派 Investigate；短事实可直查；已有具体主张的证据审计和已有综合的独立质疑分开。工具、白名单和集中模型绑定保持不变。
 
 [隔离观测探针](../hooks/research-observer/README.md)只为临时 Local 工作区准备，不注册全局 Hook 或加入权限判断。`node --test scripts/research-routing.test.cjs hooks/research-observer/observe.test.cjs` 共 108 项通过，含 6 项模拟事件检查；静态框架检查通过。独立审阅指出验收需核实嵌套委派开关，已补入手册。模拟覆盖不证明宿主能看到或关联嵌套调用。
 
@@ -249,7 +309,7 @@ Lead实际读取两类初始证据后拒收候选；给实现者传递精确二�
 
 ## 历史记录（以下保留原日期、结果与限定）
 
-当前名称映射：`Research Orchestrator` → `Research Run`（`agents/research/entry/research-orchestrator.agent.md`），`Autonomous Research Orchestrator` → `Research Auto`（`agents/research/entry/autonomous-research-orchestrator.agent.md`），`Research Investigation Coordinator` → `Research Investigate`（`agents/research/entry/research.agent.md`），`Research Ideation Partner` → `Research Explore`（`agents/research/entry/research-explore.agent.md`）。下方已完成的交付/验收内容为历史证据快照，旧称、旧 hash 和既有 PASS 数量保持不变；本次迁移段记录当前目录与注册事实，历史导航链接按需指向新路径。
+当前名称映射和活动目录见[用户层规格](../COPILOT_USER_LAYER_SPEC.md)。下方已完成的交付/验收内容为历史证据快照，旧文件树、旧称、旧 hash 和既有 PASS 数量保持不变；历史导航链接按需指向新路径。
 
 ## 2026-11-10 学术判断与表达独立指令
 
@@ -261,7 +321,7 @@ Lead实际读取两类初始证据后拒收候选；给实现者传递精确二�
 
 ## 当前机器模型绑定（2026-11-10）
 
-用户批准按任务路由，指定 GPT 使用 `ddt-gpt-pro` 并已将该分组改为 Responses。策略唯一正文在[协作协议](../research-guides/orchestration.md)的“模型路由与成本记录”；本节只保存当前机器绑定与验证证据。配置来源为当前 VS Code 用户配置 `chatLanguageModels.json`，不复制凭证引用或秘密值。
+这是 2026-11-10 的历史快照；活跃名称以[模型目录](../research-guides/model-routing.json)为准。用户当时批准按任务路由，指定 GPT 使用 `ddt-gpt-pro` 并已将该分组改为 Responses。策略唯一正文在[协作协议](../research-guides/orchestration.md)的“模型路由与成本记录”。当时的配置来源是 VS Code 用户配置 `chatLanguageModels.json`，不复制凭证引用或秘密值。
 
 | 档位 | Local `runSubagent.model` 精确值 | 配置分组 / API ID / API 类型 |
 |---|---|---|
@@ -421,7 +481,7 @@ agents/
 
 ## 2026-11-03 用户中止式持续自主研究
 
-本次依据用户“持续自动研究，看到后主动终止并检查”的决定，更新了 [Autonomous Research Orchestrator（历史名称）](../agents/research/entry/autonomous-research-orchestrator.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)、[用户层规格](../COPILOT_USER_LAYER_SPEC.md) 和[内容审查台账](agent-content-review.md)。自主模式现默认持续围绕同一核心研究问题安排调查、实现、验证、实验和失败诊断；完成一个阶段、返回一个分支、暂时没有 ready 子任务或耗尽单轮六次扇出额度都不是自动停止条件。批次入口仍保留有限批次规则。
+本次依据用户“持续自动研究，看到后主动终止并检查”的决定，更新了 [自主入口（现 Research Auto）](../agents/research/entry/research-auto.agent.md)、[共享协作协议](../research-guides/orchestration.md)、[总体规划](research-agent-collaboration-plan.md)、[用户层规格](../COPILOT_USER_LAYER_SPEC.md) 和[内容审查台账](agent-content-review.md)。自主模式现默认持续围绕同一核心研究问题安排调查、实现、验证、实验和失败诊断；完成一个阶段、返回一个分支、暂时没有 ready 子任务或耗尽单轮六次扇出额度都不是自动停止条件。批次入口仍保留有限批次规则。
 
 保留的停止边界包括：用户明确要求停止、暂停、检查或改变运行方式；达到用户明确设置的总时长/费用/调用/资源/写入上限；必须改变核心问题、已有假设、评价标准或数据规则；必须越出默认项目授权；真实安全、权限或宿主运行时阻断；以及继续只会重复已有检查且没有可保留研究路径。用户要求检查时暂停新增派工并汇总状态，但不默认终止健康的外部实验。持续模式是当前 Agent 会话内的行为约定，不是跨窗口常驻 daemon 或自动唤醒机制。
 

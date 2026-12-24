@@ -1,4 +1,4 @@
-# v5 任务契约与可选预检
+# V6 任务契约与可选预检
 
 派工者先按[公共核心](collaboration-core.md)准备问题、必要材料和预期产物，按[路由配置](model-routing.json)中适用类型选择角色与模型。普通只读派工可用自然语言，不要求 CLI、完整 JSON 或等价的逐字段人工预检。已有明确输入来源可直接引用，不为填表虚构 revision 或研究课题。
 
@@ -8,11 +8,28 @@
 
 ## 派工顺序
 
-1. 从 `taskTypes` 选择一个可验收交付，只读取对应条目与所选档位；配置里的输入/证据要求按本任务适用含义传递，不复制整张表给叶子。
-2. 填真实 `caller`，核对当前 Agent frontmatter 的 `agents` 白名单、`agent` 工具和目标角色的可调用状态。叶子不能派工，不能伪造 `Native Agent` 或通配符角色。
-3. 传递问题、必要材料及实际版本/来源、产物和完成条件。只读任务不填无关 release；写入或运行任务保留当前 revision 的最小 release、独占范围和恢复/验证条件。任务已有 ID 时沿用，普通查询不创建管理账本。
-4. 按实际动作核对角色白名单、授权和范围即可；只有项目要求结构化载荷或确需程序校验时使用下文接口。不为普通查询重建全部字段，也不将 CLI 失败混同于子调用失败。
-5. 接收报告后核对来源、输入版本、实际改动或运行收据，再置为 `complete`。未完成、不可访问和版本失效都保留为明确缺口。
+1. **先按要验收的结果辨入口**：见[入口怎么选](#入口怎么选)。入口由用户启动；同一获准入口可完成多项交付，无权的部分才交可复用材料并说明缺口，不互调、不自动升级权限。
+2. **先选路径，再选角色**：固定对象、条件和交付且不需选优时直做或直派；一个可定点核实的事实就能决定比较是否成立时，先核该事实。若核后仍需要形成或比较合理选项，或一开始就是开放问题，按[多 Agent 讨论](orchestration.md#面对问题时的多-agent-讨论)首派互补只读席，不等定稿。独立交付分别派工，有依赖的只等真正前置产物。只有需要根据回传反复分派并验收整条工作线时，Context 或 Run/Auto 才派各自专用的协调者；材料多不升层。证据不足按[调查步骤](investigation.md#调查步骤)补证，不把自查当独立意见。
+3. **核边、选档、交材料**：从当前角色定义的「子 Agent 路由」找 `taskType`，按[配置](model-routing.json)读取条目及档位，核对真实调用者的 `agents` 白名单、`agent` 工具和目标可调用状态。交目标、实际材料/版本、允许动作、验收和停止条件。写入或运行另交独占范围及当前 revision 的放行；普通只读不要求 JSON、release 或新建账本。
+4. **回传后验收或改派**：匹配实际版本与尝试，核直接来源或产物；未达到标准则带具体缺口退回。若缺口改变了交付类别或权限，换对应角色并重新核对授权，不只升模型、不让原角色顺手补做。可取得且能改变判断才续查，过期回传不覆盖当前状态。
+
+### 入口怎么选
+
+| 用户要的结果 | 入口及该角色的首派表 |
+| --- | --- |
+| 从现象找问题，提出待检验解释、方法或设计 | [Research Explore](../agents/research/entry/research-explore.agent.md#子-agent-路由) |
+| 判断已有材料支持什么，或评审已有稿件或方案 | [Research Investigate](../agents/research/entry/research-investigate.agent.md#子-agent-路由) |
+| 解释跨课题通用设定，或维护公共背景 | [Research Context](../agents/research/entry/research-context.agent.md#子-agent-路由) |
+| 查指定运行状态，或交已授权的运行、计算、图件、稿件改动 | [Research Run](../agents/research/entry/research-run.agent.md#子-agent-路由) |
+| 明确要求在一个课题内自主决定并推进 | [Research Auto](../agents/research/entry/research-auto.agent.md#子-agent-路由) |
+
+复合请求按依赖而非关键词排序。例如「先判断表 2 是否公平，可比才按原协议重算」：获准重算的 Run/Auto 先直派 `evidence.audit`，证据足以确认可比才交 `result.analyze`；即使已获准重算，缺证仍不能放行依赖该判定的计算。若当前只有 Investigate 入口，完成判定并回传材料，标明未重算；与该判定无关、已获准的工作继续。
+
+### 协调者怎么继续派
+
+[Evidence Lead](../agents/research/coordination/evidence-lead.agent.md#子-agent-路由) 组织只读证据专题；[Implementation Lead](../agents/research/coordination/implementation-lead.agent.md#子-agent-路由) 组织联动修改、派修和复验；[Experiment Lead](../agents/research/coordination/experiment-lead.agent.md#子-agent-路由) 只组织已放行的批次。三者只接 Run/Auto，不互调。叶子不派子 Agent，缺材料或越权时把缺口交直接调用者。
+
+[Domain Evidence Lead](../agents/research/coordination/domain-evidence-lead.agent.md#子-agent-路由) 只接 Context 已划定的公共背景工作线。给定范围后，由各专题实例自主组织只读取证并回传综合；不主持 Context 的范围讨论，不写背景正文，不介入课题判断。所有协调者均不互调。
 
 ## 必要读取范围
 
@@ -43,9 +60,11 @@
 
 动作词汇为 `read`、`edit`、`validate`、`launch`、`terminate`、`environment-change`、`external-write`。词汇存在不代表当前任务允许使用；升级模型不改变角色或动作边界。
 
-`inputs.revision` 标识任务实际依赖的材料、代码、配置、数据或方法快照。脚本检查字符串形式，父级和 worker 仍须读取引用并核对内容。验证任务的 `cwd`、`logPath` 为绝对路径，日志必须位于声明的独占写路径内；观察任务只有显式 `validate` 时才可写命令证据。
+`inputs.revision` 标识任务实际依赖的材料、代码、配置、数据或方法快照。脚本检查字符串形式，父级和 worker 仍须读取引用并核对内容。验证任务的 `cwd`、`logPath` 为绝对路径，日志必须位于声明的独占写路径内；观察任务只返回状态，不写命令证据。
 
 `scope` 是任务声明，不是 filesystem sandbox。路径检查不证明真实文件权限、授权来源、进程身份或命令副作用；父级仍负责所有权、独占写者和运行身份核对。
+
+`Research Context` 的子任务及 `Domain Evidence Lead` 的下游均只可接受 `read`。获准的公共背景写入由 Context 自己完成，不向下转授。写入、渲染、运行、外部操作均按各自角色和授权核对，工具可用不等于授权。
 
 ## 写入任务的 release
 
@@ -62,30 +81,28 @@
 }
 ```
 
-前五项为非空字符串，`revision` 必须等于 `inputs.revision`，`blockers` 必须为空。简短字符串 release 可引用已经核对过的同一放行结论，但不能由脚本证明其真实性。
+前五项为非空字符串，`revision` 必须等于 `inputs.revision`，`blockers` 必须为空。简短字符串 release 可引用已经核对过的同一放行结论，但不能由脚本证明其真实性。`experiment.retry` 不接受简短字符串或首次启动的 release；对象必须另带 `retry: {previousRun, runId}`，与 `inputs` 的旧、新尝试分别一致且两者不同。入口仍须实际核对旧尝试状态和本次放行。
+
+`manuscript.draft` 获准落盘时，`inputs.manuscriptBase` 填主稿的绝对路径或相对 `project` 的路径，`draftPath` 填独占草稿绝对路径；预检按规范化路径拒绝与主稿同路径，不解析符号链接或核实实际文件归属。
 
 ## 报告与验收
 
 普通报告可以使用自然语言，先给结论，再给可定位依据、来源、限制、冲突和未完成项。配置中的字段是信息要求，不要求每份报告都使用 JSON。
 
-结构化报告共同信息为：`taskId`、`inputRevision`、`status`、`evidence`、`gaps`、`requestedModel` 和 `actualModel`。普通报告以自然语言覆盖本题结论、实际来源/版本、证据和缺口；已有 ID/模型记录则沿用，不为普通事实查询造字段。`actualModel` 不可见时为未知（JSON 为 `null`）；worker 自述不能证明宿主回执。不得把预检通过写成执行成功。
+结构化报告共同信息为：`taskId`、`inputRevision`、`status`、`evidence`、`gaps`、`requestedModel` 和 `actualModel`。持久跟踪的返回带回派工时的同一尝试标识，不能用稳定交付名或相同输入版本替代。普通报告以自然语言覆盖本题结论、实际来源/版本、证据和缺口；已有 ID/模型记录则沿用，不为普通事实查询造字段。`actualModel` 不可见时为未知（JSON 为 `null`）；worker 自述不能证明宿主回执。不得把预检通过写成执行成功。
 
-Paper Reader 的报告应额外覆盖 `synthesis`、`sources`、`readingCoverage`、`claims`、`limitations` 和 `uncertainties`；具体格式见 `agents/research/specialists/paper-reader.agent.md`。
+Paper Reader 的报告应额外覆盖 `synthesis`、`sources`、`readingCoverage`、`claims`、`limitations` 和 `uncertainties`；具体格式见 [Paper Reader](../agents/research/specialists/paper-reader.agent.md)。
 
 ### 详细报告与接收核查
 
-调用流程由派工者按实际问题组织，模型映射表不替代发现、深读和综合的接续判断。Context 可直接派 Scout、Reader 和 Investigate；Investigate 接到已有报告时先核对并综合，缺材料时再派定向调查。
-
-值得保留的调查/阅读分配独占报告路径及已有授权内的写入范围。Investigate 可按 `research.investigate` 的 `allowedDelegatedActions` 投影实际下游报告写权，自己不因下游可写而取得公共正文写权。普通自然语言派工讲清来源、范围、写入条件和验收即可，不另造管理载荷；结构化任务仍按下文接口核对。未授权写入时返回完整必要分析，不阻塞可完成的只读任务。
-
-Worker 保存详细论证，向父级返回路径、关键结论、直接证据定位、核查状态和缺口。父级核对影响结论的来源与前提后接受；未确认事实不当作下游已知事实，纠错时回查受影响结论。公共正文由 Context/当前 root 集成，工作报告保留来源与过程依据，不作为第二份持续更新的公共正文。
+Context 和 Investigate 均可直派允许的只读叶子，不互调。经 Domain Evidence Lead 的专题由该协调者先验收叶子原证，再把综合、适用条件、原证位置、异议与缺口交给 Context。已有报告先核对直接依据与前提，再按决定性缺口续查。只读角色向直接调用者回传，不写报告文件；需要持久记录时由获准入口保存。结果分析、制图和草拟按任务单独分配独占输出；任何交付不自动合入主稿。
 
 ## 程序接口
 
 `scripts/resolve-research-task.cjs` 导出：
 
 - `resolveTask(task, { catalog, roles })`：纯校验函数，不修改输入，不执行任务。
-- `validateCatalog(catalog, roles?)`：校验v5目录、档位、动作、输入和报告要求。
+- `validateCatalog(catalog, roles?)`：校验当前目录、档位、动作、输入和报告要求。
 - `catalogHash(catalog)`：计算稳定配置指纹。
 - `loadCatalog(root?)` / `loadRoleGraph(root?)`：显式加载当前目录和角色图。
 

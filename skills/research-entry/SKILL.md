@@ -11,7 +11,7 @@ disable-model-invocation: false
 
 实际读取[概念标准](../../research-guides/concepts.md)、[文献规则](../../research-guides/literature-rules.md)、[交互规则](../../research-guides/interaction-rules.md)和[项目记录规范](../../research-guides/project-records.md)。领域为多模态 continual TTA 时，再读取[CMTTA 指南](../../research-guides/domains/cmtta.md)。
 
-可独立调用，也可由 `Research Explore` 读取。先接续项目材料，每次新请求先调查相关文献，再讨论；同一轮已有有效调查时只补关键缺口。无检索能力时明确待核查状态，不能捏造研究现状。
+可独立调用，也可由 `Research Explore` 读取。先接续项目材料。方向未定时，首派前只定位材料和摘录中性事实；有合法委派路径时先按[多 Agent 讨论协议](../../research-guides/orchestration.md#面对问题时的多-agent-讨论)组织独立判断，再查决定候选排序的文献缺口。不因技能被调用而新增委派权限；无法组织独立意见时只交有条件的候选，不算已定方向。已有合用证据不重搜，无检索能力则注明待核，不捏造研究现状。
 
 先按项目记录规范定位课题及既有入口；多课题 `research/` 不作单一默认位置。下文等待用户与候选确认用于交互模式；Auto 委派时继承其默认授权，返回证据和取舍由父级自主选择，不再逐项询问用户。阶段内交付不强套完整方案。
 

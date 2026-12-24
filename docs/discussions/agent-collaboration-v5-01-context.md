@@ -19,7 +19,7 @@
 
 Research Context 是独立用户入口，不是 Explore 的上级，也不是所有研究的必经中转。消费者按链接读取背景，局部缺口可查证并返回建议，无需每次启动整库维护。背景尚有缺口时仍可开展方向探索，但须保留相关假设与限制。
 
-当前运行入口与可调用角色见 [Research Context](../../agents/research/entry/research-context.agent.md)；该入口由问题驱动划分工作线，可直接派发边界明确的专家任务，并可把需持续决策的专题交给 Research Investigate。专题工作流及修改依据见[整改 R14](agent-framework-remediation.md#9-2026-11-19research-context-工作流重构)。Context 保留全局综合与公共正文集成；真实任务是否按该方式路由仍需后续观察。
+在 V5 的 [R14 工作流](agent-framework-remediation.md#9-2026-11-19research-context-工作流重构)中，Context 可把需持续决策的专题交给 Research Investigate，自己保留全局综合与公共正文集成；当时未验收实际路由。该调用边不属于 V6。现行 [Research Context](../../agents/research/entry/research-context.agent.md)只直派白名单内的只读叶子。
 
 ## 2. 中立性、用户交互与内容准入
 

@@ -27,7 +27,8 @@
 
 !COPILOT_USER_LAYER_SPEC.md
 
-# Curated skill maintenance records only (not all docs).
+# Curated User Layer documentation (not all docs).
+!/docs/README.md
 !/docs/skill-adaptations.md
 !/docs/skill-validation.md
 !/docs/research-orchestration-validation.md
@@ -36,7 +37,11 @@
 !/docs/research-agent-collaboration-discussion.md
 !/docs/agent-content-review.md
 !/docs/agent-framework-user-testing.md
-!/docs/discussions/agent-framework-v5-implementation.md
+!/docs/context-eval/base/*.md
+!/docs/context-eval/round-1/*.md
+!/docs/context-eval/round-2/*.md
+!/docs/context-eval/replication/*.md
+!/docs/context-eval/protocol.md
 !/docs/discussions/research-proposal-and-record-layout.md
 !/docs/discussions/agent-runtime-contracts.md
 !/docs/discussions/agent-collaboration-v5.md
@@ -44,11 +49,20 @@
 !/docs/discussions/agent-collaboration-v5-02-exploration.md
 !/docs/discussions/agent-collaboration-v5-03-mechanisms.md
 !/docs/discussions/agent-collaboration-v5-04-execution.md
+!/docs/discussions/agent-collaboration-v6-architecture.md
 !/docs/discussions/agent-framework-remediation.md
+!/docs/discussions/anthropic-research-orchestration.md
+!/docs/discussions/anthropic-orchestration-followup.md
 !/docs/discussions/research-context-routing-observations.md
 !/docs/discussions/archive/agent-collaboration-v5-01-context.md
+!/docs/discussions/archive/agent-collaboration-v5-comments.md
+!/docs/discussions/archive/agent-collaboration-v6-comments.md
 !/docs/discussions/archive/agent-framework-remediation.md
+!/docs/discussions/archive/agent-framework-v5-implementation.md
 !/docs/discussions/archive/agent-runtime-contracts.md
+!/docs/discussions/archive/debate-moderator-v5.md
+!/docs/discussions/archive/bounded-editor-v5.md
+!/docs/discussions/archive/method-lead-v5.md
 !/docs/discussions/archive/research-proposal-and-record-layout.md
 !/scripts/validate-research-framework.cjs
 !/scripts/resolve-research-task.cjs

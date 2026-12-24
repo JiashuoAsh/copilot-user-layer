@@ -633,6 +633,22 @@ function discussionPointerSelfTest(files) {
   console.log('PASS: all five research entries link to problem-solving discussion, including 2 negative mutations');
 }
 
+function validateTeamSetup(guide, agentFiles) {
+  const example = guide.match(/```json\s+([\s\S]*?)```/);
+  assert.ok(example, 'Missing team setup settings example');
+  const settings = JSON.parse(example[1]);
+  const locations = settings['chat.agentFilesLocations'];
+  const prefix = '~/copilot-user-layer/';
+  for (const file of agentFiles) {
+    const directory = path.relative(root, path.dirname(file)).split(path.sep).join('/');
+    assert.equal(locations?.[prefix + directory], true, `Team setup misses ${directory}`);
+  }
+  assert.equal(settings['chat.agentSkillsLocations']?.[prefix + 'skills'], true);
+  assert.equal(settings['chat.instructionsFilesLocations']?.[prefix + 'instructions'], true);
+  assert.equal(settings['chat.subagents.allowInvocationsFromSubagents'], true);
+  console.log('PASS: team setup example covers role directories, instructions, skills and nesting');
+}
+
 function main() {
   selfTest();
   const agentFiles = walk(path.join(root, 'agents')).filter(file => file.endsWith('.agent.md'));
@@ -707,6 +723,10 @@ function main() {
     if (!policy.includes(`../instructions/${filename}`)) fail(`Missing protocol policy pointer: ${filename}`);
   }
   const docs = [...records, ...instructionRecords, ...walk(path.join(root, 'research-guides')).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') })),
+    ...['README.md', 'docs/team-setup.md', 'hooks/research-observer/README.md', 'docs/observer-eval/protocol.md',
+      'docs/observer-eval/CASE-A.md', 'docs/observer-eval/CASE-B.md'].map(name => {
+      const file = path.join(root, name); return { file, text: fs.readFileSync(file, 'utf8') };
+    }),
     ...walk(path.join(root, 'docs/context-eval')).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') })),
     ...['research-entry', 'research-question', 'research-hypothesis', 'research-design'].flatMap(name =>
       walk(path.join(root, 'skills', name)).filter(file => file.endsWith('.md')).map(file => ({ file, text: fs.readFileSync(file, 'utf8') }))),
@@ -714,6 +734,7 @@ function main() {
       const file = path.join(root, name); return { file, text: fs.readFileSync(file, 'utf8') };
     })];
   const fileMap = new Map(docs.map(({ file, text }) => [path.relative(root, file).split(path.sep).join('/'), text]));
+  validateTeamSetup(fileMap.get('docs/team-setup.md'), agentFiles);
   deliverySelfTest(fileMap);
   contextLoadingSelfTest(fileMap);
   domainWorkflowSelfTest(fileMap);

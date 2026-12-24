@@ -1,11 +1,13 @@
 # 用户层文档导航
 
+首次使用或换机先读[安装与团队协作](team-setup.md)。入口选择见[仓库首页](../README.md)。
+
 这里区分现行规则、验证证据、正在讨论的设计和历史记录。讨论稿、上游示例及历史文件都不是 Agent 的执行指令。新议题在 `discussions/` 单独开稿；已有决定和证据继续链接原文，不为新讨论重写旧版。
 
 ## 当前重构
 
 - [V6：从科研问题到论文证据](discussions/agent-collaboration-v6-architecture.md)：架构主稿，涵盖选题、实验、写作、返修与调用链。用户已授权启动重构；文档和配置变化不等于目标 VS Code 会话已验收。
-- [具体角色文件树](../COPILOT_USER_LAYER_SPEC.md#42-agents)：`agents/core/` 的共享 Critic；`agents/research/` 下五个用户入口、三位 Lead、七个只读专家、九个权限按任务区分的叶子。只有 Run/Auto 可委派 Lead；五个入口不互调。
+- [具体角色文件树](../COPILOT_USER_LAYER_SPEC.md#42-agents)：共享 Critic、五个用户入口、四位 Lead、七个只读专家和九个任务执行叶子。Context 可派 Domain Evidence Lead，Run/Auto 可派其余三位 Lead；五个入口不互调。
 
 ## 现行规则和证据
 

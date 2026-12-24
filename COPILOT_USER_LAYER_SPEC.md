@@ -75,6 +75,8 @@ It spans more than one physical location:
 
 On the current Windows installation, the MCP configuration is stored in the VS Code user profile rather than under `~/.copilot`.
 
+For a separate checkout, per-host discovery paths, model bindings and review before sharing, see [team setup](docs/team-setup.md). This repository does not synchronize a project's research library or active sessions.
+
 ## 1.2 User Layer vs Repository Layer
 
 The User Layer answers:
@@ -258,6 +260,7 @@ agents/
     │   ├── research-explore.agent.md
     │   └── research-context.agent.md
     ├── coordination/
+    │   ├── domain-evidence-lead.agent.md
     │   ├── evidence-lead.agent.md
     │   ├── implementation-lead.agent.md
     │   └── experiment-lead.agent.md
@@ -281,7 +284,7 @@ agents/
         └── validation-runner.agent.md
 ```
 
-The V6 inventory is 25 files: one shared Critic, five user-only entries, three delegated Leads, seven read-only specialists, and nine leaf workers with distinct permissions (not all can write). The four research discovery directories are `entry/`, `coordination/`, `specialists/`, and `workers/`. Delegation uses exact-name allowlists; directory layout and frontmatter are configuration, not proof of discovery, permission enforcement or a CLI registry.
+The V6 inventory is 26 files: one shared Critic, five user-only entries, four delegated Leads, seven read-only specialists, and nine leaf workers with distinct permissions (not all can write). The four research discovery directories are `entry/`, `coordination/`, `specialists/`, and `workers/`. Delegation uses exact-name allowlists; directory layout and frontmatter are configuration, not proof of discovery, permission enforcement or a CLI registry.
 
 [Method Lead](docs/discussions/archive/method-lead-v5.md), [Bounded Editor](docs/discussions/archive/bounded-editor-v5.md), and [Debate Moderator](docs/discussions/archive/debate-moderator-v5.md) are V5 archives outside the V6 Agent tree and call graph. Method Designer proposes candidates, not workstream decisions. Bounded technical edits go to Research Implementer; authorized short checks go to Validation Runner. The calling coordinator now runs cross-challenge under the shared protocol (§P8).
 
@@ -901,7 +904,7 @@ The current User Layer architecture is accepted within the actual validation sco
 1. ordinary engineering and intertwined research have explicit owners;
 2. ordinary engineering remains direct-first;
 3. research workers retain distinct cognitive responsibilities;
-4. the five research entries are user-only; only Run/Auto may invoke Leads, and Leads invoke only allowed leaves under inherited authority;
+4. the five research entries are user-only; only Context may invoke Domain Evidence Lead, only Run/Auto may invoke the three project Leads, and Leads invoke only allowed leaves under inherited authority;
 5. Skills represent reusable procedures rather than duplicate roles;
 6. MCP servers are treated as capabilities rather than new owners;
 7. agent frontmatter uses valid canonical server references;
@@ -1107,7 +1110,7 @@ The user explicitly selected and authorized a personal, cross-project research-e
 
 - `agents/research/entry/research-explore.agent.md`: current file location and name; the original 2026-10-28 snapshot path was `agents/research/research-explore.agent.md`. Research Explore is user-invocable, model invocation disabled, user-started only, and limited to an explicit scientific-worker allowlist. Reads and applies stage methods in the same conversation.
 - `skills/research-entry/SKILL.md`, `skills/research-question/SKILL.md`, `skills/research-hypothesis/SKILL.md`, `skills/research-design/SKILL.md`: independently user-invocable and available for relevant model selection. A standalone request only fills necessary upstream gaps.
-- `research-guides/concepts.md`, `literature-rules.md`, `interaction-rules.md`, `project-records.md`, and `domains/cmtta.md`: explicit file dependencies; ordinary shared Markdown, not an automatically loaded knowledge system. The Git allowlist admits only Markdown in this folder and keeps later secret exclusions active.
+- `research-guides/concepts.md`, `literature-rules.md`, `interaction-rules.md`, `project-records.md`, and `domains/cmtta.md`: explicit file dependencies; ordinary shared Markdown, not an automatically loaded knowledge system. The current Git allowlist also admits the routing catalog, JSON schemas and JSON templates in their designated locations, subject to sensitive-file exclusions.
 
 ## Agreed behavior and boundaries
 
@@ -1133,7 +1136,7 @@ The user's main workload combines literature, method development, implementation
 
 The original 2026-10-29 architecture assigned scientific investigation to the investigation coordinator and implementation/experiment work to two Leads, with Debate Moderator for qualifying disputes. That is historical. The V6 topology is in §6.1; the executable rules live in [the collaboration protocol](research-guides/orchestration.md).
 
-In the 2026-10-30 validation snapshot, the active Local user settings had `chat.subagents.allowInvocationsFromSubagents: true` and one research agent discovery root; the bounded Moderator route then had three edges. The V6 configured paths are entry → leaf or Run/Auto → Lead → leaf. Runtime discovery and nesting require current traces; do not infer compatibility from filenames or editor validation.
+In the 2026-10-30 validation snapshot, the active Local user settings had `chat.subagents.allowInvocationsFromSubagents: true` and one research agent discovery root; the bounded Moderator route then had three edges. The V6 configured paths are entry → leaf, Context → Domain Evidence Lead → evidence leaf, or Run/Auto → project Lead → allowed leaf. Runtime discovery and nesting require current traces; do not infer compatibility from filenames or editor validation.
 
 Shared records are ordinary files located per topic under the [project-record rules](research-guides/project-records.md), with all shared bodies integrated by one active root for that topic. Code/worktrees, records and run artifacts may have different roots. No daemon, mailbox, same-worker resume, automatic scheduling/merging or monitoring after session exit is added. Re-dispatch uses actual records. v5 removes artificial quotas; file ownership and semantic restrictions remain instructions, not a sandbox.
 

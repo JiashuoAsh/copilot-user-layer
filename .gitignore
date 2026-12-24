@@ -18,68 +18,62 @@
 # Git repository files
 # ------------------------------------------------------------
 
-!.gitignore
-!.gitattributes
+!/.gitignore
+!/.gitattributes
+!/README.md
 
 # ------------------------------------------------------------
 # User Layer specification
 # ------------------------------------------------------------
 
-!COPILOT_USER_LAYER_SPEC.md
-
-# Curated User Layer documentation (not all docs).
-!/docs/README.md
-!/docs/skill-adaptations.md
-!/docs/skill-validation.md
-!/docs/research-orchestration-validation.md
-!/docs/research-agent-collaboration-plan.md
-!/docs/research-agent-v4-deployment.md
-!/docs/research-agent-collaboration-discussion.md
-!/docs/agent-content-review.md
-!/docs/agent-framework-user-testing.md
-!/docs/context-eval/base/*.md
-!/docs/context-eval/round-1/*.md
-!/docs/context-eval/round-2/*.md
-!/docs/context-eval/replication/*.md
-!/docs/context-eval/protocol.md
-!/docs/discussions/research-proposal-and-record-layout.md
-!/docs/discussions/agent-runtime-contracts.md
-!/docs/discussions/agent-collaboration-v5.md
-!/docs/discussions/agent-collaboration-v5-01-context.md
-!/docs/discussions/agent-collaboration-v5-02-exploration.md
-!/docs/discussions/agent-collaboration-v5-03-mechanisms.md
-!/docs/discussions/agent-collaboration-v5-04-execution.md
-!/docs/discussions/agent-collaboration-v6-architecture.md
-!/docs/discussions/agent-framework-remediation.md
-!/docs/discussions/anthropic-research-orchestration.md
-!/docs/discussions/anthropic-orchestration-followup.md
-!/docs/discussions/research-context-routing-observations.md
-!/docs/discussions/archive/agent-collaboration-v5-01-context.md
-!/docs/discussions/archive/agent-collaboration-v5-comments.md
-!/docs/discussions/archive/agent-collaboration-v6-comments.md
-!/docs/discussions/archive/agent-framework-remediation.md
-!/docs/discussions/archive/agent-framework-v5-implementation.md
-!/docs/discussions/archive/agent-runtime-contracts.md
-!/docs/discussions/archive/debate-moderator-v5.md
-!/docs/discussions/archive/bounded-editor-v5.md
-!/docs/discussions/archive/method-lead-v5.md
-!/docs/discussions/archive/research-proposal-and-record-layout.md
-!/scripts/validate-research-framework.cjs
-!/scripts/resolve-research-task.cjs
-!/scripts/research-routing.test.cjs
+!/COPILOT_USER_LAYER_SPEC.md
+!/docs/**/*.md
+!/scripts/**/*.cjs
+!/scripts/**/*.mjs
+!/scripts/**/*.js
+!/scripts/**/*.py
+!/scripts/**/*.sh
+!/scripts/**/*.ps1
 
 # ------------------------------------------------------------
 # Curated User Layer
 # ------------------------------------------------------------
 
-!agents/**
-!skills/**
-!instructions/**
-!hooks/**
+!/agents/**/*.agent.md
+!/instructions/**/*.instructions.md
+
+# Skill packages: retain licenses, source notes, templates, tests and assets.
+!/skills/**/*.md
+!/skills/**/LICENSE
+!/skills/**/LICENSE.txt
+!/skills/**/NOTICE
+!/skills/**/agents/*.yaml
+!/skills/**/agents/*.yml
+!/skills/**/assets/**/*.html
+!/skills/**/assets/**/*.css
+!/skills/**/assets/**/*.svg
+!/skills/**/assets/**/*.png
+!/skills/**/evals/**/*.json
+!/skills/**/*.py
+!/skills/**/*.js
+!/skills/**/*.cjs
+!/skills/**/*.mjs
+!/skills/**/*.sh
+!/skills/**/*.ps1
+
+# An installed observer is private; share only the example and source.
+!/hooks/**/*.md
+!/hooks/**/*.cjs
+!/hooks/**/*.sh
+!/hooks/**/*.ps1
+!/hooks/**/*.json.example
+!/hooks/safety/pretool-safety.json
 
 # Shared research methods (keep later secret exclusions in force).
 !/research-guides/**/*.md
 !/research-guides/model-routing.json
+!/research-guides/**/*.schema.json
+!/research-guides/templates/**/*.json
 
 # ------------------------------------------------------------
 # Defense-in-depth: never track common secret material even
@@ -92,14 +86,41 @@
 **/*.pem
 **/*.p12
 **/*.pfx
-**/*secret*
-**/*token*
-**/*credential*
+*[Ss][Ee][Cc][Rr][Ee][Tt]*
+*[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]*
+*[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]*
+*[Aa][Pp][Ii][_-][Kk][Ee][Yy]*
+*[Aa][Pp][Ii][Kk][Ee][Yy]*
+# Keep token files private without hiding references/tokenization.md.
+*[Tt][Oo][Kk][Ee][Nn][._-]*
+*[Tt][Oo][Kk][Ee][Nn][Ss][._-]*
+*[Tt][Oo][Kk][Ee][Nn]/
+*[Tt][Oo][Kk][Ee][Nn][Ss]/
+private/
+local/
+*.local.*
+*.private.*
+.vscode/
+.idea/
 
 # ------------------------------------------------------------
 # Temporary / generated artifacts
 # ------------------------------------------------------------
 
+logs/
+/session-state/
+/research-observer-workspace/
+/ide/
+/installed-plugins/
+node_modules/
+.venv/
+venv/
+.cache/
+.staging/
+tmp/
+scratch/
+*.bak.*
+*.tmp.*
 **/*.log
 **/*.tmp
 **/*.bak

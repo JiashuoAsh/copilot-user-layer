@@ -6,10 +6,9 @@
 
 使用支持 `node --test` 的 Node（建议 Node 22 或更高）、受信任的临时单目录工作区和已启用 `chat.useHooks` 的 Local 会话。诊断嵌套调用时还需宿主允许 `chat.subagents.allowInvocationsFromSubagents: true`；未启用时记录宿主限制。用 `Chat: Configure Hooks` 确认临时配置可见。不在主科研工作区或用户 Hook 目录全局启用。
 
-从用户层仓库根目录准备，复制摘要脚本到同一临时工作区：
+先进入实际的用户层仓库根目录，再复制探针和摘要脚本到同一临时工作区。可选的[双会话验收](../../docs/observer-eval/protocol.md)只用合成材料，不需要复制历史日志。
 
 ```sh
-cd /home/lijiashuo2021/.copilot
 probe_dir=$(mktemp -d /tmp/copilot-research-observer.XXXXXXXX)
 mkdir -p "$probe_dir/.github/hooks"
 cp hooks/research-observer/observe.cjs hooks/research-observer/summarize.cjs "$probe_dir/"
